@@ -1328,6 +1328,7 @@ extension HealthConnectorPlatformSupport on HealthConnector {
   /// [HealthConnector.create].
   ///
   /// The snapshot remains unchanged for the lifetime of this connector.
+  /// On iOS, it includes the app's HealthKit usage description declarations.
   ///
   /// Throws [UnsupportedOperationException] when this connector was not
   /// returned by [HealthConnector.create].

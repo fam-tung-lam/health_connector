@@ -27,12 +27,14 @@ class HealthConnectorConfigDto {
   final bool isLoggerEnabled;
 }
 
-/// iOS operating-system facts captured during initialization.
+/// iOS version and HealthKit app configuration captured during initialization.
 class OperatingSystemInfoDto {
   OperatingSystemInfoDto({
     required this.majorVersion,
     required this.minorVersion,
     required this.patchVersion,
+    required this.hasHealthShareUsageDescription,
+    required this.hasHealthUpdateUsageDescription,
   });
 
   /// The major iOS version component.
@@ -43,6 +45,12 @@ class OperatingSystemInfoDto {
 
   /// The patch iOS version component.
   final int patchVersion;
+
+  /// Whether the app declares a non-empty read usage description.
+  final bool hasHealthShareUsageDescription;
+
+  /// Whether the app declares a non-empty write usage description.
+  final bool hasHealthUpdateUsageDescription;
 }
 
 // region Metadata

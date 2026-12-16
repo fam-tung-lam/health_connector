@@ -4,6 +4,75 @@ import HealthKit
 import XCTest
 
 final class RunnerTests: XCTestCase {
+    func testReadOnlyConfigurationAllowsClientCreationAndReadPermissionStatus() async throws {
+        // Given
+        let bundle = try makeBundle(usageDescriptions: ["NSHealthShareUsageDescription": "Read steps"])
+        let permission = HealthDataPermissionRequestDto(accessType: .read, healthDataType: .steps)
+
+        // When
+        let client = try HealthConnectorClient.getOrCreate(bundle: bundle)
+        let status = try await client.getPermissionStatus(permission: permission)
+
+        // Then
+        XCTAssertEqual(status, .unknown)
+    }
+
+    func testMixedPermissionRequestReportsOnlyTheMissingWriteUsageDescription() async throws {
+        // Given
+        let bundle = try makeBundle(usageDescriptions: ["NSHealthShareUsageDescription": "Read steps"])
+        let client = try HealthConnectorClient.getOrCreate(bundle: bundle)
+        let permissions: [PermissionRequestDto] = [
+            HealthDataPermissionRequestDto(accessType: .read, healthDataType: .steps),
+            ExerciseRoutePermissionRequestDto(accessType: .write),
+        ]
+
+        // When
+        do {
+            _ = try await client.requestPermissions(permissions: permissions)
+            XCTFail("Expected write usage description to be required")
+        } catch let error as HealthConnectorError {
+            // Then
+            let dto = error.toErrorDto()
+            XCTAssertEqual(dto.code, "PERMISSION_NOT_DECLARED")
+            XCTAssertEqual(dto.message, "Missing Info.plist keys: NSHealthUpdateUsageDescription")
+        }
+    }
+
+    func testReadOperationRejectsBlankUsageDescription() async throws {
+        // Given
+        let bundle = try makeBundle(usageDescriptions: ["NSHealthShareUsageDescription": " \n "])
+        let client = try HealthConnectorClient.getOrCreate(bundle: bundle)
+
+        // When
+        do {
+            _ = try await client.readBirthDate()
+            XCTFail("Expected read usage description to be required")
+        } catch let error as HealthConnectorError {
+            // Then
+            let dto = error.toErrorDto()
+            XCTAssertEqual(dto.code, "PERMISSION_NOT_DECLARED")
+            XCTAssertEqual(dto.message, "Missing Info.plist keys: NSHealthShareUsageDescription")
+        }
+    }
+
+    func testDeleteOperationRequiresWriteUsageDescription() async throws {
+        // Given
+        let bundle = try makeBundle(usageDescriptions: [:])
+        let client = try HealthConnectorClient.getOrCreate(bundle: bundle)
+        let request = DeleteRecordsByIdsRequestDto(dataType: .steps, recordIds: [UUID().uuidString])
+
+        // When
+        do {
+            try await client.deleteRecordsByIds(request: request)
+            XCTFail("Expected write usage description to be required")
+        } catch let error as HealthConnectorError {
+            // Then
+            let dto = error.toErrorDto()
+            XCTAssertEqual(dto.code, "PERMISSION_NOT_DECLARED")
+            XCTAssertEqual(dto.message, "Missing Info.plist keys: NSHealthUpdateUsageDescription")
+        }
+    }
+
     func testDailyAggregationAcrossSkippedMidnightInSantiago() async throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Santiago"))
@@ -47,21 +116,28 @@ final class RunnerTests: XCTestCase {
         }
     }
 
-    func testOperatingSystemVersionMapsEveryComponent() {
+    func testOperatingSystemInfoIncludesVersionAndUsageDescriptions() throws {
         // Given
         let version = OperatingSystemVersion(
             majorVersion: 17,
             minorVersion: 4,
             patchVersion: 1
         )
+        let bundle = try makeBundle(usageDescriptions: [
+            "NSHealthShareUsageDescription": "Read steps",
+            "NSHealthUpdateUsageDescription": " ",
+        ])
+        let usageDescriptions = HealthKitUsageDescriptions(bundle: bundle)
 
         // When
-        let dto = version.toOperatingSystemInfoDto()
+        let dto = version.toOperatingSystemInfoDto(usageDescriptions: usageDescriptions)
 
         // Then
         XCTAssertEqual(dto.majorVersion, 17)
         XCTAssertEqual(dto.minorVersion, 4)
         XCTAssertEqual(dto.patchVersion, 1)
+        XCTAssertTrue(dto.hasHealthShareUsageDescription)
+        XCTAssertFalse(dto.hasHealthUpdateUsageDescription)
     }
 
     func testAppleStandHourStatusMapperMapsStoodStatus() throws {
@@ -255,6 +331,18 @@ final class RunnerTests: XCTestCase {
         // Then
         XCTAssertNil(startOffset)
         XCTAssertNil(endOffset)
+    }
+
+    private func makeBundle(usageDescriptions: [String: String]) throws -> Bundle {
+        let fileManager = FileManager.default
+        let bundleURL = fileManager.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).bundle")
+        try fileManager.createDirectory(at: bundleURL, withIntermediateDirectories: false)
+        addTeardownBlock { try fileManager.removeItem(at: bundleURL) }
+
+        let plist = try PropertyListSerialization.data(fromPropertyList: usageDescriptions, format: .xml, options: 0)
+        try plist.write(to: bundleURL.appendingPathComponent("Info.plist"))
+
+        return try XCTUnwrap(Bundle(url: bundleURL))
     }
 
     private func makeHydrationSample(

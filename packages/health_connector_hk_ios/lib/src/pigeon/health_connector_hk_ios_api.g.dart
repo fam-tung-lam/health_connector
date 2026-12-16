@@ -1427,12 +1427,14 @@ class HealthConnectorConfigDto {
   int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
 }
 
-/// iOS operating-system facts captured during initialization.
+/// iOS version and HealthKit app configuration captured during initialization.
 class OperatingSystemInfoDto {
   OperatingSystemInfoDto({
     required this.majorVersion,
     required this.minorVersion,
     required this.patchVersion,
+    required this.hasHealthShareUsageDescription,
+    required this.hasHealthUpdateUsageDescription,
   });
 
   /// The major iOS version component.
@@ -1444,11 +1446,19 @@ class OperatingSystemInfoDto {
   /// The patch iOS version component.
   int patchVersion;
 
+  /// Whether the app declares a non-empty read usage description.
+  bool hasHealthShareUsageDescription;
+
+  /// Whether the app declares a non-empty write usage description.
+  bool hasHealthUpdateUsageDescription;
+
   List<Object?> _toList() {
     return <Object?>[
       majorVersion,
       minorVersion,
       patchVersion,
+      hasHealthShareUsageDescription,
+      hasHealthUpdateUsageDescription,
     ];
   }
 
@@ -1462,6 +1472,8 @@ class OperatingSystemInfoDto {
       majorVersion: result[0]! as int,
       minorVersion: result[1]! as int,
       patchVersion: result[2]! as int,
+      hasHealthShareUsageDescription: result[3]! as bool,
+      hasHealthUpdateUsageDescription: result[4]! as bool,
     );
   }
 
@@ -1476,7 +1488,15 @@ class OperatingSystemInfoDto {
     }
     return _deepEquals(majorVersion, other.majorVersion) &&
         _deepEquals(minorVersion, other.minorVersion) &&
-        _deepEquals(patchVersion, other.patchVersion);
+        _deepEquals(patchVersion, other.patchVersion) &&
+        _deepEquals(
+          hasHealthShareUsageDescription,
+          other.hasHealthShareUsageDescription,
+        ) &&
+        _deepEquals(
+          hasHealthUpdateUsageDescription,
+          other.hasHealthUpdateUsageDescription,
+        );
   }
 
   @override

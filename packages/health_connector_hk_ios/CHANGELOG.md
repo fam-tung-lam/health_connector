@@ -1,3 +1,15 @@
+## Unreleased
+
+> Note: This release has breaking changes.
+
+- **BREAKING** **FIX**: Defer validation of `NSHealthShareUsageDescription`
+  and `NSHealthUpdateUsageDescription` until a HealthKit operation or
+  permission request needs the corresponding access. Return
+  `PERMISSION_NOT_DECLARED` for a missing or blank required description.
+  ([#269](https://github.com/fam-tung-lam/health_connector/issues/269)).
+- **FEAT**: Include the cached HealthKit usage description flags in the
+  iOS initialization response.
+
 ## 3.14.0
 
 > Note: This release has breaking changes.

@@ -48,15 +48,39 @@ final class AndroidOperatingSystemInfo extends OperatingSystemInfo {
       'sdkExtensionVersions: $sdkExtensionVersions)';
 }
 
-/// iOS operating-system facts captured during connector creation.
+/// iOS version and HealthKit app configuration captured during creation.
 @sinceV3_11_0
 @immutable
 final class IOSOperatingSystemInfo extends OperatingSystemInfo {
   /// Creates an iOS operating-system information snapshot.
-  const IOSOperatingSystemInfo({required this.version});
+  const IOSOperatingSystemInfo({
+    required this.version,
+    this.hasHealthShareUsageDescription,
+    this.hasHealthUpdateUsageDescription,
+  });
 
   /// The device's iOS version.
   final IOSVersion version;
+
+  /// Whether the app declares a non-empty `NSHealthShareUsageDescription`.
+  ///
+  /// This declaration is required when requesting read access. A `null` value
+  /// means that declaration information was omitted when constructing this
+  /// snapshot.
+  ///
+  /// {@category Permissions}
+  @sinceV3_15_0
+  final bool? hasHealthShareUsageDescription;
+
+  /// Whether the app declares a non-empty `NSHealthUpdateUsageDescription`.
+  ///
+  /// This declaration is required when requesting write access. A `null` value
+  /// means that declaration information was omitted when constructing this
+  /// snapshot.
+  ///
+  /// {@category Permissions}
+  @sinceV3_15_0
+  final bool? hasHealthUpdateUsageDescription;
 
   @override
   String toString() => 'IOSOperatingSystemInfo(version: $version)';

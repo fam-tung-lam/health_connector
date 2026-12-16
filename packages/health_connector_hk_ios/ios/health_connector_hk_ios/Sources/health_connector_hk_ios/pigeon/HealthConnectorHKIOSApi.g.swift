@@ -1214,7 +1214,7 @@ public struct HealthConnectorConfigDto: Hashable {
   }
 }
 
-/// iOS operating-system facts captured during initialization.
+/// iOS version and HealthKit app configuration captured during initialization.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
 public struct OperatingSystemInfoDto: Hashable {
@@ -1224,6 +1224,10 @@ public struct OperatingSystemInfoDto: Hashable {
   var minorVersion: Int64
   /// The patch iOS version component.
   var patchVersion: Int64
+  /// Whether the app declares a non-empty read usage description.
+  var hasHealthShareUsageDescription: Bool
+  /// Whether the app declares a non-empty write usage description.
+  var hasHealthUpdateUsageDescription: Bool
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -1231,11 +1235,15 @@ public struct OperatingSystemInfoDto: Hashable {
     let majorVersion = pigeonVar_list[0] as! Int64
     let minorVersion = pigeonVar_list[1] as! Int64
     let patchVersion = pigeonVar_list[2] as! Int64
+    let hasHealthShareUsageDescription = pigeonVar_list[3] as! Bool
+    let hasHealthUpdateUsageDescription = pigeonVar_list[4] as! Bool
 
     return OperatingSystemInfoDto(
       majorVersion: majorVersion,
       minorVersion: minorVersion,
-      patchVersion: patchVersion
+      patchVersion: patchVersion,
+      hasHealthShareUsageDescription: hasHealthShareUsageDescription,
+      hasHealthUpdateUsageDescription: hasHealthUpdateUsageDescription
     )
   }
   func toList() -> [Any?] {
@@ -1243,13 +1251,15 @@ public struct OperatingSystemInfoDto: Hashable {
       majorVersion,
       minorVersion,
       patchVersion,
+      hasHealthShareUsageDescription,
+      hasHealthUpdateUsageDescription,
     ]
   }
   public static func == (lhs: OperatingSystemInfoDto, rhs: OperatingSystemInfoDto) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return deepEqualsHealthConnectorHKIOSApi(lhs.majorVersion, rhs.majorVersion) && deepEqualsHealthConnectorHKIOSApi(lhs.minorVersion, rhs.minorVersion) && deepEqualsHealthConnectorHKIOSApi(lhs.patchVersion, rhs.patchVersion)
+    return deepEqualsHealthConnectorHKIOSApi(lhs.majorVersion, rhs.majorVersion) && deepEqualsHealthConnectorHKIOSApi(lhs.minorVersion, rhs.minorVersion) && deepEqualsHealthConnectorHKIOSApi(lhs.patchVersion, rhs.patchVersion) && deepEqualsHealthConnectorHKIOSApi(lhs.hasHealthShareUsageDescription, rhs.hasHealthShareUsageDescription) && deepEqualsHealthConnectorHKIOSApi(lhs.hasHealthUpdateUsageDescription, rhs.hasHealthUpdateUsageDescription)
   }
 
   public func hash(into hasher: inout Hasher) {
@@ -1257,6 +1267,8 @@ public struct OperatingSystemInfoDto: Hashable {
     deepHashHealthConnectorHKIOSApi(value: majorVersion, hasher: &hasher)
     deepHashHealthConnectorHKIOSApi(value: minorVersion, hasher: &hasher)
     deepHashHealthConnectorHKIOSApi(value: patchVersion, hasher: &hasher)
+    deepHashHealthConnectorHKIOSApi(value: hasHealthShareUsageDescription, hasher: &hasher)
+    deepHashHealthConnectorHKIOSApi(value: hasHealthUpdateUsageDescription, hasher: &hasher)
   }
 }
 

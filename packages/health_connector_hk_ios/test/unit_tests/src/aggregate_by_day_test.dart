@@ -35,6 +35,8 @@ void main() {
         majorVersion: 18,
         minorVersion: 0,
         patchVersion: 0,
+        hasHealthShareUsageDescription: true,
+        hasHealthUpdateUsageDescription: true,
       ),
     );
     client = await HealthConnectorHKClient.create();

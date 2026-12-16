@@ -151,13 +151,15 @@ void main() {
         'create',
         () {
           test(
-            'initializes and returns client instance',
+            'captures the iOS version and usage descriptions at creation',
             () async {
               when(() => mockApi.initialize(any())).thenAnswer(
                 (_) async => OperatingSystemInfoDto(
                   majorVersion: 18,
                   minorVersion: 2,
                   patchVersion: 1,
+                  hasHealthShareUsageDescription: true,
+                  hasHealthUpdateUsageDescription: false,
                 ),
               );
 
@@ -167,6 +169,14 @@ void main() {
               expect(
                 client.operatingSystemInfo.version,
                 const IOSVersion(18, 2, 1),
+              );
+              expect(
+                client.operatingSystemInfo.hasHealthShareUsageDescription,
+                isTrue,
+              );
+              expect(
+                client.operatingSystemInfo.hasHealthUpdateUsageDescription,
+                isFalse,
               );
               verify(() => mockApi.initialize(any())).called(1);
             },
@@ -186,6 +196,8 @@ void main() {
                   majorVersion: 18,
                   minorVersion: 0,
                   patchVersion: 0,
+                  hasHealthShareUsageDescription: true,
+                  hasHealthUpdateUsageDescription: true,
                 ),
               );
               client = await HealthConnectorHKClient.create();

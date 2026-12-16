@@ -8,17 +8,24 @@ void main() {
     'OperatingSystemInfoDtoToDomain',
     () {
       test(
-        'maps the iOS version',
+        'maps the iOS version and usage declarations',
         () {
+          // Given
           final dto = OperatingSystemInfoDto(
             majorVersion: 18,
             minorVersion: 2,
             patchVersion: 1,
+            hasHealthShareUsageDescription: false,
+            hasHealthUpdateUsageDescription: true,
           );
 
+          // When
           final result = dto.toDomain();
 
+          // Then
           expect(result.version, const IOSVersion(18, 2, 1));
+          expect(result.hasHealthShareUsageDescription, isFalse);
+          expect(result.hasHealthUpdateUsageDescription, isTrue);
         },
       );
     },

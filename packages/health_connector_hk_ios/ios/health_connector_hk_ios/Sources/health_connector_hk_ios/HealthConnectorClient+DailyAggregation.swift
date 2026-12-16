@@ -3,7 +3,8 @@ import Foundation
 extension HealthConnectorClient {
     /// Aggregates supported native quantities into complete local calendar days.
     func aggregateByDay(request: AggregateRequestDto) async throws -> [DailyAggregateResultDto] {
-        try await process(operation: "aggregateByDay") {
+        try usageDescriptions.validate(.read)
+        return try await process(operation: "aggregateByDay") {
             guard let request = request as? StandardAggregateRequestDto else {
                 throw HealthConnectorError
                     .unsupportedOperation(message: "Saved workout aggregation cannot be grouped by day")

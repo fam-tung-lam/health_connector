@@ -1,3 +1,9 @@
+## Unreleased
+
+- **FEAT**: Add `hasHealthShareUsageDescription` and
+  `hasHealthUpdateUsageDescription` to `IOSOperatingSystemInfo` to report
+  whether the app declares non-empty HealthKit usage descriptions.
+
 ## 3.14.0
 
 > Note: This release has breaking changes.
