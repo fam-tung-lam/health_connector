@@ -27,12 +27,13 @@ class HealthConnectorConfigDto {
   final bool isLoggerEnabled;
 }
 
-/// iOS operating-system facts captured during initialization.
+/// iOS version and HealthKit app configuration captured during initialization.
 class OperatingSystemInfoDto {
   OperatingSystemInfoDto({
     required this.majorVersion,
     required this.minorVersion,
     required this.patchVersion,
+    required this.healthKitUsageDescriptions,
   });
 
   /// The major iOS version component.
@@ -43,6 +44,9 @@ class OperatingSystemInfoDto {
 
   /// The patch iOS version component.
   final int patchVersion;
+
+  /// The non-empty HealthKit usage descriptions declared by the app.
+  final List<HealthKitUsageDescriptionDto> healthKitUsageDescriptions;
 }
 
 // region Metadata
@@ -5358,4 +5362,13 @@ class AppleStandHourRecordDto extends HealthRecordDto {
 
   /// Timezone offset in seconds for end time.
   final int? endZoneOffsetSeconds;
+}
+
+/// A non-empty HealthKit usage description declared in the host app's plist.
+enum HealthKitUsageDescriptionDto {
+  /// The app's usage description for reading from HealthKit.
+  share,
+
+  /// The app's usage description for writing to HealthKit.
+  update,
 }

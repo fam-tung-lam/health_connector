@@ -1,3 +1,15 @@
+## Unreleased
+
+> Note: This release has breaking changes.
+
+- **BREAKING** **FIX**: Allow read-only iOS apps to initialize without
+  `NSHealthUpdateUsageDescription`. Handle `ConfigurationException` with
+  `permissionNotDeclared` when an operation or permission request
+  encounters a missing or blank required usage description.
+  ([#269](https://github.com/fam-tung-lam/health_connector/issues/269)).
+- **FEAT**(core): Expose the app's HealthKit usage descriptions as a list of
+  `HealthKitUsageDescription` values in `IOSOperatingSystemInfo`.
+
 ## 3.15.0
 
 > Note: This release has breaking changes.

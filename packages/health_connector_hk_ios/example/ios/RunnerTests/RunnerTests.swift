@@ -47,21 +47,29 @@ final class RunnerTests: XCTestCase {
         }
     }
 
-    func testOperatingSystemVersionMapsEveryComponent() {
+    func testOperatingSystemInfoIncludesVersionAndUsageDescriptions() throws {
         // Given
         let version = OperatingSystemVersion(
             majorVersion: 17,
             minorVersion: 4,
             patchVersion: 1
         )
+        let bundle = try makeBundle(usageDescriptions: [
+            "NSHealthShareUsageDescription": "Read steps",
+            "NSHealthUpdateUsageDescription": " ",
+        ])
+        let usageDescriptions = HealthKitUsageDescriptionDto.declared(in: bundle)
 
         // When
-        let dto = version.toOperatingSystemInfoDto()
+        let dto = version.toOperatingSystemInfoDto(usageDescriptions: usageDescriptions)
+        let codec = HealthConnectorHKIOSApiPigeonCodec.shared
+        let decoded = try XCTUnwrap(codec.decode(codec.encode(dto)) as? OperatingSystemInfoDto)
 
         // Then
-        XCTAssertEqual(dto.majorVersion, 17)
-        XCTAssertEqual(dto.minorVersion, 4)
-        XCTAssertEqual(dto.patchVersion, 1)
+        XCTAssertEqual(decoded.majorVersion, 17)
+        XCTAssertEqual(decoded.minorVersion, 4)
+        XCTAssertEqual(decoded.patchVersion, 1)
+        XCTAssertEqual(decoded.healthKitUsageDescriptions, [.share])
     }
 
     func testAppleStandHourStatusMapperMapsStoodStatus() throws {
@@ -255,6 +263,18 @@ final class RunnerTests: XCTestCase {
         // Then
         XCTAssertNil(startOffset)
         XCTAssertNil(endOffset)
+    }
+
+    private func makeBundle(usageDescriptions: [String: String]) throws -> Bundle {
+        let fileManager = FileManager.default
+        let bundleURL = fileManager.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).bundle")
+        try fileManager.createDirectory(at: bundleURL, withIntermediateDirectories: false)
+        addTeardownBlock { try fileManager.removeItem(at: bundleURL) }
+
+        let plist = try PropertyListSerialization.data(fromPropertyList: usageDescriptions, format: .xml, options: 0)
+        try plist.write(to: bundleURL.appendingPathComponent("Info.plist"))
+
+        return try XCTUnwrap(Bundle(url: bundleURL))
     }
 
     private func makeHydrationSample(

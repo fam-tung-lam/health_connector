@@ -8,17 +8,34 @@ void main() {
     'OperatingSystemInfoDtoToDomain',
     () {
       test(
-        'maps the iOS version',
+        'maps the iOS version and usage declarations from the channel',
         () {
+          // Given
           final dto = OperatingSystemInfoDto(
             majorVersion: 18,
             minorVersion: 2,
             patchVersion: 1,
+            healthKitUsageDescriptions: [
+              HealthKitUsageDescriptionDto.update,
+              HealthKitUsageDescriptionDto.share,
+            ],
           );
 
-          final result = dto.toDomain();
+          // When
+          const codec = HealthConnectorHKIOSApi.pigeonChannelCodec;
+          final snapshot = codec.decodeMessage(codec.encodeMessage(dto));
+          final result = (snapshot! as OperatingSystemInfoDto).toDomain();
 
+          // Then
           expect(result.version, const IOSVersion(18, 2, 1));
+          expect(result.healthKitUsageDescriptions, [
+            HealthKitUsageDescription.update,
+            HealthKitUsageDescription.share,
+          ]);
+          expect(
+            result.healthKitUsageDescriptions.clear,
+            throwsUnsupportedError,
+          );
         },
       );
     },

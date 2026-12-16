@@ -65,7 +65,7 @@ public class HealthConnectorHkIosPlugin: NSObject, FlutterPlugin, HealthConnecto
             )
 
             let operatingSystemInfo = ProcessInfo.processInfo.operatingSystemVersion
-                .toOperatingSystemInfoDto()
+                .toOperatingSystemInfoDto(usageDescriptions: healthClient.usageDescriptions)
             completion(.success(operatingSystemInfo))
         } catch {
             HealthConnectorLogger.error(

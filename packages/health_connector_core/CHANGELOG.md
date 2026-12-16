@@ -1,3 +1,9 @@
+## Unreleased
+
+- **FEAT**: Add a `healthKitUsageDescriptions` list of
+  `HealthKitUsageDescription` values to `IOSOperatingSystemInfo` for the
+  non-empty HealthKit usage descriptions declared by the app.
+
 ## 3.14.0
 
 > Note: This release has breaking changes.

@@ -1,5 +1,6 @@
 import 'package:health_connector_core/src/annotations/annotations.dart';
 import 'package:health_connector_core/src/models/operating_system_info/android_sdk_extension_version.dart';
+import 'package:health_connector_core/src/models/operating_system_info/health_kit_usage_description.dart';
 import 'package:health_connector_core/src/models/operating_system_info/ios_version.dart';
 import 'package:meta/meta.dart' show immutable;
 
@@ -48,15 +49,26 @@ final class AndroidOperatingSystemInfo extends OperatingSystemInfo {
       'sdkExtensionVersions: $sdkExtensionVersions)';
 }
 
-/// iOS operating-system facts captured during connector creation.
+/// iOS version and HealthKit app configuration captured during creation.
 @sinceV3_11_0
 @immutable
 final class IOSOperatingSystemInfo extends OperatingSystemInfo {
   /// Creates an iOS operating-system information snapshot.
-  const IOSOperatingSystemInfo({required this.version});
+  const IOSOperatingSystemInfo({
+    required this.version,
+    this.healthKitUsageDescriptions = const [],
+  });
 
   /// The device's iOS version.
   final IOSVersion version;
+
+  /// The non-empty HealthKit usage descriptions declared by the app.
+  ///
+  /// The SDK captures an unmodifiable list when creating the connector.
+  ///
+  /// {@category Permissions}
+  @sinceV3_15_0
+  final List<HealthKitUsageDescription> healthKitUsageDescriptions;
 
   @override
   String toString() => 'IOSOperatingSystemInfo(version: $version)';

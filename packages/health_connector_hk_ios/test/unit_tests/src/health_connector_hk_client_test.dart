@@ -151,13 +151,16 @@ void main() {
         'create',
         () {
           test(
-            'initializes and returns client instance',
+            'captures the iOS version and usage descriptions at creation',
             () async {
               when(() => mockApi.initialize(any())).thenAnswer(
                 (_) async => OperatingSystemInfoDto(
                   majorVersion: 18,
                   minorVersion: 2,
                   patchVersion: 1,
+                  healthKitUsageDescriptions: [
+                    HealthKitUsageDescriptionDto.share,
+                  ],
                 ),
               );
 
@@ -168,11 +171,248 @@ void main() {
                 client.operatingSystemInfo.version,
                 const IOSVersion(18, 2, 1),
               );
+              expect(
+                client.operatingSystemInfo.healthKitUsageDescriptions,
+                [HealthKitUsageDescription.share],
+              );
               verify(() => mockApi.initialize(any())).called(1);
             },
           );
         },
       );
+
+      group('HealthKit usage descriptions', () {
+        const shareKey = 'NSHealthShareUsageDescription';
+        const updateKey = 'NSHealthUpdateUsageDescription';
+
+        Future<HealthConnectorHKClient> createClient(
+          List<HealthKitUsageDescriptionDto> usageDescriptions,
+        ) async {
+          when(() => mockApi.initialize(any())).thenAnswer(
+            (_) async => OperatingSystemInfoDto(
+              majorVersion: 18,
+              minorVersion: 0,
+              patchVersion: 0,
+              healthKitUsageDescriptions: usageDescriptions,
+            ),
+          );
+
+          final client = await HealthConnectorHKClient.create();
+          verify(() => mockApi.initialize(any())).called(1);
+          return client;
+        }
+
+        Matcher missingDescription(String keys) => isA<ConfigurationException>()
+            .having(
+              (error) => error.code,
+              'code',
+              HealthConnectorErrorCode.permissionNotDeclared,
+            )
+            .having(
+              (error) => error.message,
+              'message',
+              'Missing Info.plist keys: $keys',
+            );
+
+        final id = HealthRecordId(FakeData.fakeId);
+        final aggregate = HealthDataType.steps.aggregateSum(
+          startTime: DateTime(2026, 1, 10),
+          endTime: DateTime(2026, 1, 11),
+        );
+        final steps = StepsRecord(
+          count: const Number(100),
+          startTime: FakeData.fakeStartTime,
+          endTime: FakeData.fakeEndTime,
+          metadata: Metadata.manualEntry(),
+        );
+
+        final readOperations =
+            <String, Future<void> Function(HealthConnectorHKClient)>{
+              'readRecord': (client) => client.readRecord(
+                ReadRecordByIdRequest(dataType: HealthDataType.steps, id: id),
+              ),
+              'readRecords': (client) => client.readRecords(
+                ReadRecordsInTimeRangeRequest(
+                  dataType: HealthDataType.steps,
+                  startTime: FakeData.fakeStartTime,
+                  endTime: FakeData.fakeEndTime,
+                ),
+              ),
+              'readUserCharacteristic': (client) => client
+                  .readUserCharacteristic(UserCharacteristicType.birthDate),
+              'aggregate': (client) => client.aggregate(aggregate),
+              'aggregateByDay': (client) => client.aggregateByDay(aggregate),
+              'synchronize': (client) => client.synchronize(
+                dataTypes: [HealthDataType.steps],
+                syncToken: null,
+              ),
+              'readExerciseRoute': (client) => client.readExerciseRoute(id),
+              'getPermissionStatus for a user characteristic': (client) =>
+                  client.getPermissionStatus(
+                    UserCharacteristicType.birthDate.readPermission,
+                  ),
+              'requestPermissions for an exercise route read': (client) =>
+                  client.requestPermissions([ExerciseRoutePermission.read]),
+            };
+
+        for (final entry in readOperations.entries) {
+          test('${entry.key} requires the read usage description', () async {
+            // Given
+            final client = await createClient([
+              HealthKitUsageDescriptionDto.update,
+            ]);
+
+            // When and then
+            await expectLater(
+              entry.value(client),
+              throwsA(missingDescription(shareKey)),
+            );
+            verifyNoMoreInteractions(mockApi);
+          });
+        }
+
+        final writeOperations =
+            <String, Future<void> Function(HealthConnectorHKClient)>{
+              'writeRecord': (client) => client.writeRecord(steps),
+              'writeRecords': (client) => client.writeRecords([steps]),
+              'deleteRecords by ID': (client) => client.deleteRecords(
+                DeleteRecordsByIdsRequest(
+                  dataType: HealthDataType.steps,
+                  recordIds: [id],
+                ),
+              ),
+              'deleteRecords in time range': (client) => client.deleteRecords(
+                DeleteRecordsInTimeRangeRequest(
+                  dataType: HealthDataType.steps,
+                  startTime: FakeData.fakeStartTime,
+                  endTime: FakeData.fakeEndTime,
+                ),
+              ),
+              'getPermissionStatus for write access': (client) => client
+                  .getPermissionStatus(HealthDataType.steps.writePermission),
+              'requestPermissions for write access': (client) =>
+                  client.requestPermissions([ExerciseRoutePermission.write]),
+            };
+
+        for (final entry in writeOperations.entries) {
+          test('${entry.key} requires the write usage description', () async {
+            // Given
+            final client = await createClient([
+              HealthKitUsageDescriptionDto.share,
+            ]);
+
+            // When and then
+            await expectLater(
+              entry.value(client),
+              throwsA(missingDescription(updateKey)),
+            );
+            verifyNoMoreInteractions(mockApi);
+          });
+        }
+
+        test(
+          'reports both missing keys before requesting mixed access',
+          () async {
+            // Given
+            final client = await createClient([]);
+
+            // When and then
+            await expectLater(
+              client.requestPermissions([
+                UserCharacteristicType.birthDate.readPermission,
+                ExerciseRoutePermission.write,
+              ]),
+              throwsA(missingDescription('$shareKey, $updateKey')),
+            );
+            verifyNoMoreInteractions(mockApi);
+          },
+        );
+
+        test(
+          'read-only configuration can request and read health data',
+          () async {
+            // Given
+            final client = await createClient([
+              HealthKitUsageDescriptionDto.share,
+            ]);
+            when(
+              () => mockApi.requestPermissions(any()),
+            ).thenAnswer((_) async => []);
+            when(() => mockApi.readRecord(any())).thenAnswer((_) async => null);
+
+            // When
+            await client.requestPermissions([
+              HealthDataType.steps.readPermission,
+            ]);
+            await client.readRecord(
+              ReadRecordByIdRequest(dataType: HealthDataType.steps, id: id),
+            );
+
+            // Then
+            verify(() => mockApi.requestPermissions(any())).called(1);
+            verify(() => mockApi.readRecord(any())).called(1);
+          },
+        );
+
+        test(
+          'write-only configuration can request access and save records',
+          () async {
+            // Given
+            final client = await createClient([
+              HealthKitUsageDescriptionDto.update,
+            ]);
+            when(
+              () => mockApi.requestPermissions(any()),
+            ).thenAnswer((_) async => []);
+            when(
+              () => mockApi.writeRecord(any()),
+            ).thenAnswer((_) async => 'record-id');
+
+            // When
+            await client.requestPermissions([ExerciseRoutePermission.write]);
+            final recordId = await client.writeRecord(steps);
+
+            // Then
+            expect(recordId.value, 'record-id');
+            verify(() => mockApi.requestPermissions(any())).called(1);
+            verify(() => mockApi.writeRecord(any())).called(1);
+          },
+        );
+
+        test('feature permissions work without usage descriptions', () async {
+          // Given
+          final client = await createClient([]);
+          const permission = HealthPlatformFeaturePermission(
+            HealthPlatformFeature.readHealthDataHistory,
+          );
+
+          // When
+          final results = await client.requestPermissions([permission]);
+          final status = await client.getPermissionStatus(permission);
+
+          // Then
+          expect(results.single.status, PermissionStatus.granted);
+          expect(status, PermissionStatus.granted);
+          verifyNoMoreInteractions(mockApi);
+        });
+
+        test(
+          'empty permission requests and writes need no usage descriptions',
+          () async {
+            // Given
+            final client = await createClient([]);
+
+            // When
+            final permissions = await client.requestPermissions([]);
+            final recordIds = await client.writeRecords<StepsRecord>([]);
+
+            // Then
+            expect(permissions, isEmpty);
+            expect(recordIds, isEmpty);
+            verifyNoMoreInteractions(mockApi);
+          },
+        );
+      });
 
       group(
         'instance methods',
@@ -186,6 +426,10 @@ void main() {
                   majorVersion: 18,
                   minorVersion: 0,
                   patchVersion: 0,
+                  healthKitUsageDescriptions: [
+                    HealthKitUsageDescriptionDto.share,
+                    HealthKitUsageDescriptionDto.update,
+                  ],
                 ),
               );
               client = await HealthConnectorHKClient.create();

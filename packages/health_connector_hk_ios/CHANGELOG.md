@@ -1,3 +1,16 @@
+## Unreleased
+
+> Note: This release has breaking changes.
+
+- **BREAKING** **FIX**: Check `NSHealthShareUsageDescription` and
+  `NSHealthUpdateUsageDescription` in the Dart client before sending
+  operations or permission requests to HealthKit. Throw
+  `ConfigurationException` with `permissionNotDeclared` for a missing or
+  blank required description.
+  ([#269](https://github.com/fam-tung-lam/health_connector/issues/269)).
+- **FEAT**: Include the list of declared HealthKit usage descriptions in the
+  iOS initialization response.
+
 ## 3.14.0
 
 > Note: This release has breaking changes.
