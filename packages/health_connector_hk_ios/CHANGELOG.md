@@ -8,7 +8,7 @@
   `ConfigurationException` with `permissionNotDeclared` for a missing or
   blank required description.
   ([#269](https://github.com/fam-tung-lam/health_connector/issues/269)).
-- **FEAT**: Include the cached HealthKit usage description flags in the
+- **FEAT**: Include the list of declared HealthKit usage descriptions in the
   iOS initialization response.
 
 ## 3.14.0

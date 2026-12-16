@@ -58,17 +58,18 @@ final class RunnerTests: XCTestCase {
             "NSHealthShareUsageDescription": "Read steps",
             "NSHealthUpdateUsageDescription": " ",
         ])
-        let usageDescriptions = HealthKitUsageDescriptions(bundle: bundle)
+        let usageDescriptions = HealthKitUsageDescriptionDto.declared(in: bundle)
 
         // When
         let dto = version.toOperatingSystemInfoDto(usageDescriptions: usageDescriptions)
+        let codec = HealthConnectorHKIOSApiPigeonCodec.shared
+        let decoded = try XCTUnwrap(codec.decode(codec.encode(dto)) as? OperatingSystemInfoDto)
 
         // Then
-        XCTAssertEqual(dto.majorVersion, 17)
-        XCTAssertEqual(dto.minorVersion, 4)
-        XCTAssertEqual(dto.patchVersion, 1)
-        XCTAssertTrue(dto.hasHealthShareUsageDescription)
-        XCTAssertFalse(dto.hasHealthUpdateUsageDescription)
+        XCTAssertEqual(decoded.majorVersion, 17)
+        XCTAssertEqual(decoded.minorVersion, 4)
+        XCTAssertEqual(decoded.patchVersion, 1)
+        XCTAssertEqual(decoded.healthKitUsageDescriptions, [.share])
     }
 
     func testAppleStandHourStatusMapperMapsStoodStatus() throws {

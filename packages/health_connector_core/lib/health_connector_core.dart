@@ -72,6 +72,8 @@ export 'src/models/metadata/metadata.dart'
     show Metadata, Device, DeviceType, RecordingMethod, DataOrigin;
 export 'src/models/operating_system_info/android_sdk_extension_version.dart'
     show AndroidSDKExtensionVersion;
+export 'src/models/operating_system_info/health_kit_usage_description.dart'
+    show HealthKitUsageDescription;
 export 'src/models/operating_system_info/ios_version.dart' show IOSVersion;
 export 'src/models/operating_system_info/operating_system_info.dart'
     show

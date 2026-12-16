@@ -40,6 +40,7 @@ export 'src/models/health_records/health_record.dart'
 export 'src/models/measurement_units/measurement_unit.dart';
 export 'src/models/metadata/metadata.dart';
 export 'src/models/operating_system_info/android_sdk_extension_version.dart';
+export 'src/models/operating_system_info/health_kit_usage_description.dart';
 export 'src/models/operating_system_info/ios_version.dart';
 export 'src/models/operating_system_info/operating_system_info.dart';
 export 'src/models/permissions/permission.dart';

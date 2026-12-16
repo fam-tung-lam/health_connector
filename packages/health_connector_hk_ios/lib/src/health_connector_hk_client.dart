@@ -329,7 +329,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     UserCharacteristicType<T> characteristicType,
   ) async {
     try {
-      _validateUsageDescriptions(read: true);
+      _validateUsageDescriptions(const [HealthKitUsageDescription.share]);
       final value = switch (characteristicType) {
         BirthDateCharacteristicType() =>
           (await _platformClient.readBirthDate())?.toDomain(),
@@ -365,7 +365,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     try {
       final requestDto = request.toDto();
 
-      _validateUsageDescriptions(read: true);
+      _validateUsageDescriptions(const [HealthKitUsageDescription.share]);
       final responseDto = await _platformClient.readRecord(requestDto);
 
       final record = responseDto?.toDomain() as R?;
@@ -434,7 +434,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     try {
       final requestDto = request.toDto();
 
-      _validateUsageDescriptions(read: true);
+      _validateUsageDescriptions(const [HealthKitUsageDescription.share]);
       final responseDto = await _platformClient.readRecords(requestDto);
 
       final response = responseDto.toDomain<R>(request);
@@ -484,7 +484,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     );
 
     try {
-      _validateUsageDescriptions(write: true);
+      _validateUsageDescriptions(const [HealthKitUsageDescription.update]);
       final idString = await _platformClient.writeRecord(record.toDto());
 
       final recordId = idString.toDomain();
@@ -551,7 +551,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     try {
       final recordDtos = records.map((record) => record.toDto()).toList();
 
-      _validateUsageDescriptions(write: true);
+      _validateUsageDescriptions(const [HealthKitUsageDescription.update]);
       final idStrings = await _platformClient.writeRecords(recordDtos);
 
       final recordIds = idStrings.map((id) => id.toDomain()).toList();
@@ -608,7 +608,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
   ) async {
     validateDailyAggregateRequest(request);
     try {
-      _validateUsageDescriptions(read: true);
+      _validateUsageDescriptions(const [HealthKitUsageDescription.share]);
       final days = await _platformClient.aggregateByDay(request.toDto());
       return List.unmodifiable(
         days.map(
@@ -649,7 +649,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     try {
       final requestDto = request.toDto();
 
-      _validateUsageDescriptions(read: true);
+      _validateUsageDescriptions(const [HealthKitUsageDescription.share]);
       final aggregatedResultDouble = await _platformClient.aggregate(
         requestDto,
       );
@@ -709,11 +709,10 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     );
 
     try {
-      _validateUsageDescriptions(
-        write:
-            request is! DeleteRecordsByIdsRequest ||
-            request.recordIds.isNotEmpty,
-      );
+      if (request is! DeleteRecordsByIdsRequest ||
+          request.recordIds.isNotEmpty) {
+        _validateUsageDescriptions(const [HealthKitUsageDescription.update]);
+      }
       await _platformClient.deleteRecords(request.toDto());
 
       HealthConnectorLogger.info(
@@ -762,7 +761,9 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
       final dataTypeDtos = dataTypes.map((dt) => dt.toDto()).toList();
       final syncTokenDto = syncToken?.toDto();
 
-      _validateUsageDescriptions(read: dataTypes.isNotEmpty);
+      if (dataTypes.isNotEmpty) {
+        _validateUsageDescriptions(const [HealthKitUsageDescription.share]);
+      }
       final resultDto = await _platformClient.synchronize(
         dataTypeDtos,
         syncTokenDto,
@@ -818,7 +819,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     );
 
     try {
-      _validateUsageDescriptions(read: true);
+      _validateUsageDescriptions(const [HealthKitUsageDescription.share]);
       final routeDto = await _platformClient.readExerciseRoute(
         exerciseSessionId.value,
       );
@@ -872,28 +873,33 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
   void _validatePermissionUsageDescriptions(
     Iterable<PermissionRequestDto> requests,
   ) {
-    final accessTypes = {
+    final requiredDescriptions = {
       for (final request in requests)
         switch (request) {
           HealthDataPermissionRequestDto(:final accessType) ||
-          ExerciseRoutePermissionRequestDto(:final accessType) => accessType,
+          ExerciseRoutePermissionRequestDto(
+            :final accessType,
+          ) => switch (accessType) {
+            PermissionAccessTypeDto.read => HealthKitUsageDescription.share,
+            PermissionAccessTypeDto.write => HealthKitUsageDescription.update,
+          },
           UserCharacteristicPermissionRequestDto() =>
-            PermissionAccessTypeDto.read,
+            HealthKitUsageDescription.share,
         },
     };
 
-    _validateUsageDescriptions(
-      read: accessTypes.contains(PermissionAccessTypeDto.read),
-      write: accessTypes.contains(PermissionAccessTypeDto.write),
-    );
+    _validateUsageDescriptions(requiredDescriptions);
   }
 
-  void _validateUsageDescriptions({bool read = false, bool write = false}) {
+  void _validateUsageDescriptions(
+    Iterable<HealthKitUsageDescription> requiredDescriptions,
+  ) {
+    final declared = operatingSystemInfo.healthKitUsageDescriptions;
     final missingKeys = [
-      if (read && operatingSystemInfo.hasHealthShareUsageDescription != true)
-        'NSHealthShareUsageDescription',
-      if (write && operatingSystemInfo.hasHealthUpdateUsageDescription != true)
-        'NSHealthUpdateUsageDescription',
+      for (final description in HealthKitUsageDescription.values)
+        if (requiredDescriptions.contains(description) &&
+            !declared.contains(description))
+          description.infoPlistKey,
     ];
 
     if (missingKeys.isNotEmpty) {

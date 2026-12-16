@@ -21,7 +21,7 @@ actor HealthConnectorClient: Taggable {
     private let healthStore: HKHealthStore
 
     /// Cached HealthKit usage descriptions from the app bundle.
-    let usageDescriptions = HealthKitUsageDescriptions(bundle: .main)
+    let usageDescriptions = HealthKitUsageDescriptionDto.declared(in: .main)
 
     /// Service for managing HealthKit permissions.
     private let permissionService: HealthConnectorPermissionService

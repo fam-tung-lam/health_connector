@@ -1,5 +1,6 @@
 import 'package:health_connector_core/src/annotations/annotations.dart';
 import 'package:health_connector_core/src/models/operating_system_info/android_sdk_extension_version.dart';
+import 'package:health_connector_core/src/models/operating_system_info/health_kit_usage_description.dart';
 import 'package:health_connector_core/src/models/operating_system_info/ios_version.dart';
 import 'package:meta/meta.dart' show immutable;
 
@@ -55,32 +56,19 @@ final class IOSOperatingSystemInfo extends OperatingSystemInfo {
   /// Creates an iOS operating-system information snapshot.
   const IOSOperatingSystemInfo({
     required this.version,
-    this.hasHealthShareUsageDescription,
-    this.hasHealthUpdateUsageDescription,
+    this.healthKitUsageDescriptions = const [],
   });
 
   /// The device's iOS version.
   final IOSVersion version;
 
-  /// Whether the app declares a non-empty `NSHealthShareUsageDescription`.
+  /// The non-empty HealthKit usage descriptions declared by the app.
   ///
-  /// This declaration is required when requesting read access. A `null` value
-  /// means that declaration information was omitted when constructing this
-  /// snapshot.
+  /// The SDK captures an unmodifiable list when creating the connector.
   ///
   /// {@category Permissions}
   @sinceV3_15_0
-  final bool? hasHealthShareUsageDescription;
-
-  /// Whether the app declares a non-empty `NSHealthUpdateUsageDescription`.
-  ///
-  /// This declaration is required when requesting write access. A `null` value
-  /// means that declaration information was omitted when constructing this
-  /// snapshot.
-  ///
-  /// {@category Permissions}
-  @sinceV3_15_0
-  final bool? hasHealthUpdateUsageDescription;
+  final List<HealthKitUsageDescription> healthKitUsageDescriptions;
 
   @override
   String toString() => 'IOSOperatingSystemInfo(version: $version)';

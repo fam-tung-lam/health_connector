@@ -158,8 +158,9 @@ void main() {
                   majorVersion: 18,
                   minorVersion: 2,
                   patchVersion: 1,
-                  hasHealthShareUsageDescription: true,
-                  hasHealthUpdateUsageDescription: false,
+                  healthKitUsageDescriptions: [
+                    HealthKitUsageDescriptionDto.share,
+                  ],
                 ),
               );
 
@@ -171,12 +172,8 @@ void main() {
                 const IOSVersion(18, 2, 1),
               );
               expect(
-                client.operatingSystemInfo.hasHealthShareUsageDescription,
-                isTrue,
-              );
-              expect(
-                client.operatingSystemInfo.hasHealthUpdateUsageDescription,
-                isFalse,
+                client.operatingSystemInfo.healthKitUsageDescriptions,
+                [HealthKitUsageDescription.share],
               );
               verify(() => mockApi.initialize(any())).called(1);
             },
@@ -188,17 +185,15 @@ void main() {
         const shareKey = 'NSHealthShareUsageDescription';
         const updateKey = 'NSHealthUpdateUsageDescription';
 
-        Future<HealthConnectorHKClient> createClient({
-          required bool read,
-          required bool write,
-        }) async {
+        Future<HealthConnectorHKClient> createClient(
+          List<HealthKitUsageDescriptionDto> usageDescriptions,
+        ) async {
           when(() => mockApi.initialize(any())).thenAnswer(
             (_) async => OperatingSystemInfoDto(
               majorVersion: 18,
               minorVersion: 0,
               patchVersion: 0,
-              hasHealthShareUsageDescription: read,
-              hasHealthUpdateUsageDescription: write,
+              healthKitUsageDescriptions: usageDescriptions,
             ),
           );
 
@@ -263,7 +258,9 @@ void main() {
         for (final entry in readOperations.entries) {
           test('${entry.key} requires the read usage description', () async {
             // Given
-            final client = await createClient(read: false, write: true);
+            final client = await createClient([
+              HealthKitUsageDescriptionDto.update,
+            ]);
 
             // When and then
             await expectLater(
@@ -300,7 +297,9 @@ void main() {
         for (final entry in writeOperations.entries) {
           test('${entry.key} requires the write usage description', () async {
             // Given
-            final client = await createClient(read: true, write: false);
+            final client = await createClient([
+              HealthKitUsageDescriptionDto.share,
+            ]);
 
             // When and then
             await expectLater(
@@ -315,7 +314,7 @@ void main() {
           'reports both missing keys before requesting mixed access',
           () async {
             // Given
-            final client = await createClient(read: false, write: false);
+            final client = await createClient([]);
 
             // When and then
             await expectLater(
@@ -333,7 +332,9 @@ void main() {
           'read-only configuration can request and read health data',
           () async {
             // Given
-            final client = await createClient(read: true, write: false);
+            final client = await createClient([
+              HealthKitUsageDescriptionDto.share,
+            ]);
             when(
               () => mockApi.requestPermissions(any()),
             ).thenAnswer((_) async => []);
@@ -357,7 +358,9 @@ void main() {
           'write-only configuration can request access and save records',
           () async {
             // Given
-            final client = await createClient(read: false, write: true);
+            final client = await createClient([
+              HealthKitUsageDescriptionDto.update,
+            ]);
             when(
               () => mockApi.requestPermissions(any()),
             ).thenAnswer((_) async => []);
@@ -378,7 +381,7 @@ void main() {
 
         test('feature permissions work without usage descriptions', () async {
           // Given
-          final client = await createClient(read: false, write: false);
+          final client = await createClient([]);
           const permission = HealthPlatformFeaturePermission(
             HealthPlatformFeature.readHealthDataHistory,
           );
@@ -397,7 +400,7 @@ void main() {
           'empty permission requests and writes need no usage descriptions',
           () async {
             // Given
-            final client = await createClient(read: false, write: false);
+            final client = await createClient([]);
 
             // When
             final permissions = await client.requestPermissions([]);
@@ -423,8 +426,10 @@ void main() {
                   majorVersion: 18,
                   minorVersion: 0,
                   patchVersion: 0,
-                  hasHealthShareUsageDescription: true,
-                  hasHealthUpdateUsageDescription: true,
+                  healthKitUsageDescriptions: [
+                    HealthKitUsageDescriptionDto.share,
+                    HealthKitUsageDescriptionDto.update,
+                  ],
                 ),
               );
               client = await HealthConnectorHKClient.create();

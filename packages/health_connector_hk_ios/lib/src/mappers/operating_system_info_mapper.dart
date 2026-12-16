@@ -9,7 +9,14 @@ extension OperatingSystemInfoDtoToDomain on OperatingSystemInfoDto {
   /// Converts this DTO to an [IOSOperatingSystemInfo].
   IOSOperatingSystemInfo toDomain() => IOSOperatingSystemInfo(
     version: IOSVersion(majorVersion, minorVersion, patchVersion),
-    hasHealthShareUsageDescription: hasHealthShareUsageDescription,
-    hasHealthUpdateUsageDescription: hasHealthUpdateUsageDescription,
+    healthKitUsageDescriptions: List.unmodifiable(
+      healthKitUsageDescriptions.map(
+        (description) => switch (description) {
+          HealthKitUsageDescriptionDto.share => HealthKitUsageDescription.share,
+          HealthKitUsageDescriptionDto.update =>
+            HealthKitUsageDescription.update,
+        },
+      ),
+    ),
   );
 }
