@@ -315,12 +315,19 @@ extension ReadableHealthRecordHandler {
                 predicate = timePredicate
             }
 
+            // Build sort descriptor from DTO
+            let (sortIdentifier, ascending) = sortOrder.toHKSampleSortIdentifier()
+            let sortDescriptor = NSSortDescriptor(
+                key: sortIdentifier,
+                ascending: ascending
+            )
+
             // Build pagination predicate if needed
             let finalPredicate: NSPredicate
             if let pageToken {
-                let pageTokenDate = pageToken.toDate()
                 let paginationPredicate = NSPredicate(
-                    format: "startDate >= %@", pageTokenDate as NSDate
+                    format: ascending ? "startDate >= %@" : "startDate <= %@",
+                    pageToken.toDate() as NSDate
                 )
                 finalPredicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
                     predicate, paginationPredicate,
@@ -328,13 +335,6 @@ extension ReadableHealthRecordHandler {
             } else {
                 finalPredicate = predicate
             }
-
-            // Build sort descriptor from DTO
-            let (sortIdentifier, ascending) = sortOrder.toHKSampleSortIdentifier()
-            let sortDescriptor = NSSortDescriptor(
-                key: sortIdentifier,
-                ascending: ascending
-            )
 
             // Request one extra record to determine if there are more pages
             let limit = pageSize + 1
@@ -370,8 +370,8 @@ extension ReadableHealthRecordHandler {
 
                             // Determine next page token
                             let nextPageToken: PaginationToken?
-                            if hasMorePages, let lastDto = dtos.last {
-                                let timestamp = try lastDto.extractTimestamp()
+                            if hasMorePages, let lastSample = recordsToReturn.last {
+                                let timestamp = lastSample.startDate.millisecondsSince1970
                                 // Adjust timestamp based on sort direction to avoid duplicates
                                 // For descending: use timestamp - 1ms; for ascending: use timestamp + 1ms
                                 let adjustedTimestamp = ascending ? timestamp + 1 : timestamp - 1
