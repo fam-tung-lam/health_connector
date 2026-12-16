@@ -4,11 +4,9 @@ import HealthKit
 /// Internal service responsible for managing HealthKit permissions.
 struct HealthConnectorPermissionService: Taggable {
     private let store: HKHealthStore
-    private let usageDescriptions: HealthKitUsageDescriptions
 
-    init(store: HKHealthStore, usageDescriptions: HealthKitUsageDescriptions) {
+    init(store: HKHealthStore) {
         self.store = store
-        self.usageDescriptions = usageDescriptions
     }
 
     /// Requests HealthKit authorization for polymorphic permission requests.
@@ -29,7 +27,6 @@ struct HealthConnectorPermissionService: Taggable {
 
         let readTypes = try buildReadTypes(from: permissions)
         let writeTypes = try buildWriteTypes(from: permissions)
-        try usageDescriptions.validate(read: !readTypes.isEmpty, write: !writeTypes.isEmpty)
 
         do {
             try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
@@ -61,13 +58,10 @@ struct HealthConnectorPermissionService: Taggable {
     ) async throws -> PermissionStatusDto {
         switch permission {
         case is UserCharacteristicPermissionRequestDto:
-            try usageDescriptions.validate(.read)
             return .unknown
         case let healthData as HealthDataPermissionRequestDto:
-            try usageDescriptions.validate(healthData.accessType)
             return try getHealthDataPermissionStatus(for: healthData)
         case let exerciseRoute as ExerciseRoutePermissionRequestDto:
-            try usageDescriptions.validate(exerciseRoute.accessType)
             return try getExerciseRoutePermissionStatus(for: exerciseRoute)
         default:
             throw HealthConnectorError.invalidArgument(

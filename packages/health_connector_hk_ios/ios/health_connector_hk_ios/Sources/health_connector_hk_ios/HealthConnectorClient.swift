@@ -21,7 +21,7 @@ actor HealthConnectorClient: Taggable {
     private let healthStore: HKHealthStore
 
     /// Cached HealthKit usage descriptions from the app bundle.
-    let usageDescriptions: HealthKitUsageDescriptions
+    let usageDescriptions = HealthKitUsageDescriptions(bundle: .main)
 
     /// Service for managing HealthKit permissions.
     private let permissionService: HealthConnectorPermissionService
@@ -34,35 +34,38 @@ actor HealthConnectorClient: Taggable {
     /// **Changed:** Now stores handler instances (not static singleton)
     let handlerRegistry: HealthRecordHandlerRegistry
 
-    private init(store: HKHealthStore, usageDescriptions: HealthKitUsageDescriptions) {
+    /// Private initializer to prevent external instantiation.
+    ///
+    /// - Parameter store: The HealthKit store instance for dependency injection into services
+    ///
+    /// **Changed:** Creates handler registry with dependency injection
+    private init(store: HKHealthStore) {
         healthStore = store
-        self.usageDescriptions = usageDescriptions
-        permissionService = HealthConnectorPermissionService(store: store, usageDescriptions: usageDescriptions)
+        permissionService = HealthConnectorPermissionService(store: store)
         syncService = HealthConnectorDataSyncService(store: store)
         handlerRegistry = HealthRecordHandlerRegistry(healthStore: store)
     }
 
     /// Gets or creates a `HealthConnectorClient` instance.
     ///
-    /// The client checks usage descriptions when an operation requires HealthKit access.
-    ///
-    /// - Parameter bundle: The host bundle that declares HealthKit usage descriptions
     /// - Returns: A new `HealthConnectorClient` instance wrapping the HealthKit store
     ///
     /// - Throws: `HealthConnectorError` with code `HEALTH_SERVICE_UNAVAILABLE` when:
     ///          - HealthKit is not available on the device (e.g., iPad without health capabilities)
     ///          - The device is in a restricted mode
-    static func getOrCreate(bundle: Bundle = .main) throws -> HealthConnectorClient {
+    static func getOrCreate() throws -> HealthConnectorClient {
         guard HKHealthStore.isHealthDataAvailable() else {
+            HealthConnectorLogger.error(
+                tag: tag,
+                operation: "getOrCreate",
+                message: "HealthKit is not available on this device"
+            )
             throw HealthConnectorError.healthServiceUnavailable(
                 message: "HealthKit is not available on this device"
             )
         }
 
-        let usageDescriptions = HealthKitUsageDescriptions(bundle: bundle)
-        let store = HKHealthStore()
-
-        return HealthConnectorClient(store: store, usageDescriptions: usageDescriptions)
+        return HealthConnectorClient(store: HKHealthStore())
     }
 
     /// Gets the current status of the HealthKit platform on the device.
@@ -102,13 +105,16 @@ actor HealthConnectorClient: Taggable {
     /// - Returns: A list of `PermissionRequestResultDto` containing the status for each requested permission.
     ///
     /// - Throws: `HealthConnectorError` with code `PERMISSION_NOT_GRANTED` if authorization is denied
-    /// - Throws: `HealthConnectorError` with code `PERMISSION_NOT_DECLARED` if a requested description is missing
     /// - Throws: `HealthConnectorError` with code `INVALID_ARGUMENT` if invalid permission parameters are provided
     /// - Throws: `HealthConnectorError` with code `HEALTH_SERVICE_UNAVAILABLE` if HealthKit is unavailable
     /// - Throws: `HealthConnectorError` with code `UNKNOWN_ERROR` if an unexpected error occurs
-    func requestPermissions(permissions: [PermissionRequestDto]) async throws -> [PermissionRequestResultDto] {
+    func requestPermissions(permissions: [PermissionRequestDto]) async throws
+        -> [PermissionRequestResultDto]
+    {
         let operation = "requestPermissions"
-        let context: [String: Any] = ["permission_count": permissions.count]
+        let context: [String: Any] = [
+            "permission_count": permissions.count,
+        ]
 
         HealthConnectorLogger.debug(
             tag: HealthConnectorClient.tag,
@@ -138,12 +144,15 @@ actor HealthConnectorClient: Taggable {
     /// - Note: Read permissions always return `.unknown` due to HealthKit privacy restrictions.
     ///         Only write permissions can return `.granted` or `.denied`.
     ///
-    /// - Throws: `HealthConnectorError` with code `PERMISSION_NOT_DECLARED` if the required description is missing
     /// - Throws: `HealthConnectorError` with code `INVALID_ARGUMENT` if invalid permission is provided
     /// - Throws: `HealthConnectorError` with code `UNKNOWN_ERROR` if an unexpected error occurs
-    func getPermissionStatus(permission: PermissionRequestDto) async throws -> PermissionStatusDto {
+    func getPermissionStatus(permission: PermissionRequestDto) async throws
+        -> PermissionStatusDto
+    {
         let operation = "getPermissionStatus"
-        let context: [String: Any] = ["permission_type": String(describing: type(of: permission))]
+        let context: [String: Any] = [
+            "permission_type": String(describing: type(of: permission)),
+        ]
 
         HealthConnectorLogger.debug(
             tag: HealthConnectorClient.tag,
@@ -167,14 +176,12 @@ actor HealthConnectorClient: Taggable {
 
     /// Reads a birth date through the actor's store.
     func readBirthDate() throws -> BirtDateDto? {
-        try usageDescriptions.validate(.read)
-        return try HealthConnectorUserCharacteristicService(store: healthStore).readBirthDate()
+        try HealthConnectorUserCharacteristicService(store: healthStore).readBirthDate()
     }
 
     /// Reads biological sex through the actor's store.
     func readBiologicalSex() throws -> BiologicalSexDto? {
-        try usageDescriptions.validate(.read)
-        return try HealthConnectorUserCharacteristicService(store: healthStore).readBiologicalSex()
+        try HealthConnectorUserCharacteristicService(store: healthStore).readBiologicalSex()
     }
 
     /// Reads a single health record by ID.
@@ -187,8 +194,7 @@ actor HealthConnectorClient: Taggable {
     /// - Throws: `HealthConnectorError` with code `HEALTH_SERVICE_UNAVAILABLE` if HealthKit database is inaccessible
     /// - Throws: `HealthConnectorError` with code `UNKNOWN_ERROR` if an unexpected error occurs
     func readRecord(request: ReadRecordRequestDto) async throws -> HealthRecordDto? {
-        try usageDescriptions.validate(.read)
-        return try await process(
+        try await process(
             operation: "readRecord",
             context: [
                 "data_type": request.dataType,
@@ -273,8 +279,7 @@ actor HealthConnectorClient: Taggable {
     /// - Throws: `HealthConnectorError` with code `HEALTH_SERVICE_UNAVAILABLE` if HealthKit database is inaccessible
     /// - Throws: `HealthConnectorError` with code `UNKNOWN_ERROR` if an unexpected error occurs
     func readRecords(request: ReadRecordsRequestDto) async throws -> ReadRecordsResponseDto {
-        try usageDescriptions.validate(.read)
-        return try await process(
+        try await process(
             operation: "readRecords",
             context: [
                 "data_type": request.dataType,
@@ -366,8 +371,7 @@ actor HealthConnectorClient: Taggable {
     /// - Throws: `HealthConnectorError` with code `HEALTH_SERVICE_UNAVAILABLE` if HealthKit database is inaccessible
     /// - Throws: `HealthConnectorError` with code `UNKNOWN_ERROR` if an unexpected error occurs
     func writeRecord(record: HealthRecordDto) async throws -> String {
-        try usageDescriptions.validate(.write)
-        return try await process(
+        try await process(
             operation: "writeRecord",
             context: [
                 "record_type": String(describing: type(of: record)),
@@ -443,7 +447,6 @@ actor HealthConnectorClient: Taggable {
                 return []
             }
 
-            try usageDescriptions.validate(.write)
             // Validate all records and convert to samples
             var samples: [HKSample] = []
             samples.reserveCapacity(records.count)
@@ -501,16 +504,18 @@ actor HealthConnectorClient: Taggable {
                 await self.attachRoutesToWorkouts(exerciseSessionsWithRoutes)
             }
 
+            let recordIds = samples.map(\.uuid.uuidString)
+
             HealthConnectorLogger.info(
                 tag: Self.tag,
                 operation: operation,
                 message: "Health Connect records written successfully",
                 context: [
-                    "record_count": samples.count,
+                    "record_count": recordIds.count,
                 ]
             )
 
-            return samples.map(\.uuid.uuidString)
+            return recordIds
         }
     }
 
@@ -652,7 +657,6 @@ actor HealthConnectorClient: Taggable {
             context: context
         )
 
-        try usageDescriptions.validate(.read)
         return try await process(operation: operation, context: context) {
             if let standardRequest, standardRequest.startTime >= standardRequest.endTime {
                 throw HealthConnectorError.invalidArgument(
@@ -714,7 +718,6 @@ actor HealthConnectorClient: Taggable {
     /// - Throws: `HealthConnectorError` with code `HEALTH_SERVICE_UNAVAILABLE` if HealthKit database is inaccessible
     /// - Throws: `HealthConnectorError` with code `UNKNOWN_ERROR` if deletion fails
     func deleteRecordsByTimeRange(request: DeleteRecordsByTimeRangeRequestDto) async throws {
-        try usageDescriptions.validate(.write)
         try await process(
             operation: "deleteRecordsByTimeRange",
             context: ["data_type": request.dataType]
@@ -773,7 +776,6 @@ actor HealthConnectorClient: Taggable {
     /// - Throws: `HealthConnectorError` with code `HEALTH_SERVICE_UNAVAILABLE` if HealthKit database is inaccessible
     /// - Throws: `HealthConnectorError` with code `UNKNOWN_ERROR` if deletion fails
     func deleteRecordsByIds(request: DeleteRecordsByIdsRequestDto) async throws {
-        try usageDescriptions.validate(read: false, write: !request.recordIds.isEmpty)
         try await process(
             operation: "deleteRecordsByIds",
             context: [
@@ -826,8 +828,7 @@ actor HealthConnectorClient: Taggable {
         dataTypes: [HealthDataTypeDto],
         syncToken: HealthDataSyncTokenDto?
     ) async throws -> HealthDataSyncResultDto {
-        try usageDescriptions.validate(read: !dataTypes.isEmpty, write: false)
-        return try await process(
+        try await process(
             operation: "synchronize",
             context: [
                 "data_type_count": dataTypes.count,
@@ -934,8 +935,7 @@ actor HealthConnectorClient: Taggable {
     /// - Throws: `HealthConnectorError` with code `HEALTH_SERVICE_UNAVAILABLE` if HealthKit is unavailable
     /// - Throws: `HealthConnectorError` with code `UNKNOWN_ERROR` if an unexpected error occurs
     func readExerciseRoute(exerciseSessionId: String) async throws -> ExerciseRouteDto? {
-        try usageDescriptions.validate(.read)
-        return try await process(
+        try await process(
             operation: "readExerciseRoute",
             context: ["exerciseSessionId": exerciseSessionId]
         ) {

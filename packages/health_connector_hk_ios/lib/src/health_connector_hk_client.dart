@@ -190,6 +190,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
           userCharacteristicPermissions: userCharacteristicPermissions,
         );
 
+        _validatePermissionUsageDescriptions(requestDto.permissionRequests);
         final responseDto = await _platformClient.requestPermissions(
           requestDto,
         );
@@ -283,9 +284,9 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     }
 
     try {
-      final statusDto = await _platformClient.getPermissionStatus(
-        permission.toDto(),
-      );
+      final requestDto = permission.toDto();
+      _validatePermissionUsageDescriptions([requestDto]);
+      final statusDto = await _platformClient.getPermissionStatus(requestDto);
 
       final status = statusDto.toDomain();
 
@@ -328,6 +329,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     UserCharacteristicType<T> characteristicType,
   ) async {
     try {
+      _validateUsageDescriptions(read: true);
       final value = switch (characteristicType) {
         BirthDateCharacteristicType() =>
           (await _platformClient.readBirthDate())?.toDomain(),
@@ -363,6 +365,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     try {
       final requestDto = request.toDto();
 
+      _validateUsageDescriptions(read: true);
       final responseDto = await _platformClient.readRecord(requestDto);
 
       final record = responseDto?.toDomain() as R?;
@@ -431,6 +434,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     try {
       final requestDto = request.toDto();
 
+      _validateUsageDescriptions(read: true);
       final responseDto = await _platformClient.readRecords(requestDto);
 
       final response = responseDto.toDomain<R>(request);
@@ -480,6 +484,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     );
 
     try {
+      _validateUsageDescriptions(write: true);
       final idString = await _platformClient.writeRecord(record.toDto());
 
       final recordId = idString.toDomain();
@@ -546,6 +551,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     try {
       final recordDtos = records.map((record) => record.toDto()).toList();
 
+      _validateUsageDescriptions(write: true);
       final idStrings = await _platformClient.writeRecords(recordDtos);
 
       final recordIds = idStrings.map((id) => id.toDomain()).toList();
@@ -602,6 +608,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
   ) async {
     validateDailyAggregateRequest(request);
     try {
+      _validateUsageDescriptions(read: true);
       final days = await _platformClient.aggregateByDay(request.toDto());
       return List.unmodifiable(
         days.map(
@@ -642,6 +649,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     try {
       final requestDto = request.toDto();
 
+      _validateUsageDescriptions(read: true);
       final aggregatedResultDouble = await _platformClient.aggregate(
         requestDto,
       );
@@ -701,6 +709,11 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     );
 
     try {
+      _validateUsageDescriptions(
+        write:
+            request is! DeleteRecordsByIdsRequest ||
+            request.recordIds.isNotEmpty,
+      );
       await _platformClient.deleteRecords(request.toDto());
 
       HealthConnectorLogger.info(
@@ -749,6 +762,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
       final dataTypeDtos = dataTypes.map((dt) => dt.toDto()).toList();
       final syncTokenDto = syncToken?.toDto();
 
+      _validateUsageDescriptions(read: dataTypes.isNotEmpty);
       final resultDto = await _platformClient.synchronize(
         dataTypeDtos,
         syncTokenDto,
@@ -804,6 +818,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     );
 
     try {
+      _validateUsageDescriptions(read: true);
       final routeDto = await _platformClient.readExerciseRoute(
         exerciseSessionId.value,
       );
@@ -850,6 +865,40 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
         'Failed to read exercise route: ${e.message ?? 'Unknown error'}',
         cause: e,
         stackTrace: st,
+      );
+    }
+  }
+
+  void _validatePermissionUsageDescriptions(
+    Iterable<PermissionRequestDto> requests,
+  ) {
+    final accessTypes = {
+      for (final request in requests)
+        switch (request) {
+          HealthDataPermissionRequestDto(:final accessType) ||
+          ExerciseRoutePermissionRequestDto(:final accessType) => accessType,
+          UserCharacteristicPermissionRequestDto() =>
+            PermissionAccessTypeDto.read,
+        },
+    };
+
+    _validateUsageDescriptions(
+      read: accessTypes.contains(PermissionAccessTypeDto.read),
+      write: accessTypes.contains(PermissionAccessTypeDto.write),
+    );
+  }
+
+  void _validateUsageDescriptions({bool read = false, bool write = false}) {
+    final missingKeys = [
+      if (read && operatingSystemInfo.hasHealthShareUsageDescription != true)
+        'NSHealthShareUsageDescription',
+      if (write && operatingSystemInfo.hasHealthUpdateUsageDescription != true)
+        'NSHealthUpdateUsageDescription',
+    ];
+
+    if (missingKeys.isNotEmpty) {
+      throw ConfigurationException(
+        'Missing Info.plist keys: ${missingKeys.join(', ')}',
       );
     }
   }

@@ -2,10 +2,11 @@
 
 > Note: This release has breaking changes.
 
-- **BREAKING** **FIX**: Defer validation of `NSHealthShareUsageDescription`
-  and `NSHealthUpdateUsageDescription` until a HealthKit operation or
-  permission request needs the corresponding access. Return
-  `PERMISSION_NOT_DECLARED` for a missing or blank required description.
+- **BREAKING** **FIX**: Check `NSHealthShareUsageDescription` and
+  `NSHealthUpdateUsageDescription` in the Dart client before sending
+  operations or permission requests to HealthKit. Throw
+  `ConfigurationException` with `permissionNotDeclared` for a missing or
+  blank required description.
   ([#269](https://github.com/fam-tung-lam/health_connector/issues/269)).
 - **FEAT**: Include the cached HealthKit usage description flags in the
   iOS initialization response.
