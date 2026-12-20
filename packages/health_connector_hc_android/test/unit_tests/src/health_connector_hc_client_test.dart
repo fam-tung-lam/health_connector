@@ -622,6 +622,123 @@ void main() {
             },
           );
 
+          group('speed series pages', () {
+            late List<SpeedSeriesRecordDto> records;
+
+            setUp(() {
+              records = [
+                for (final (id, speed) in [('normal', 3.0), ('fast', 45.0)])
+                  SpeedSeriesRecordDto(
+                    id: id,
+                    startTime: FakeData.fakeStartTime.millisecondsSinceEpoch,
+                    endTime: FakeData.fakeEndTime.millisecondsSinceEpoch,
+                    metadata: MetadataDto(
+                      dataOrigin: FakeData.fakeDataOrigin,
+                      recordingMethod: RecordingMethodDto.manualEntry,
+                      deviceType: DeviceTypeDto.unknown,
+                    ),
+                    samples: [
+                      SpeedSampleDto(
+                        time: FakeData.fakeStartTime.millisecondsSinceEpoch,
+                        metersPerSecond: speed,
+                      ),
+                    ],
+                  ),
+              ];
+            });
+
+            test(
+              'readRecords returns the page with a sample above 150 km/h',
+              () async {
+                // Given
+                when(() => mockApi.readRecords(any())).thenAnswer(
+                  (_) async => ReadRecordsResponseDto(
+                    records: records,
+                    nextPageToken: 'next-page',
+                  ),
+                );
+
+                // When
+                final result = await client.readRecords(
+                  ReadRecordsInTimeRangeRequest<SpeedSeriesRecord>(
+                    dataType: HealthDataType.speedSeries,
+                    startTime: FakeData.fakeStartTime,
+                    endTime: FakeData.fakeEndTime,
+                  ),
+                );
+
+                // Then
+                expect(result.records, hasLength(2));
+                expect(
+                  result.records.first.samples.single.speed.inMetersPerSecond,
+                  3.0,
+                );
+                expect(
+                  result.records.last.samples.single.speed.inMetersPerSecond,
+                  45.0,
+                );
+                expect(result.nextPageRequest?.pageToken, 'next-page');
+              },
+            );
+
+            test(
+              'synchronize returns changes and token for a sample above 150 km/h',
+              () async {
+                // Given
+                final token = HealthDataSyncToken.internal(
+                  token: 'current-token',
+                  dataTypes: const [HealthDataType.speedSeries],
+                  createdAt: FakeData.fakeStartTime,
+                );
+                when(
+                  () => mockApi.synchronize(
+                    [HealthDataTypeDto.speedSeries],
+                    HealthDataSyncTokenDto(
+                      token: 'current-token',
+                      dataTypes: [HealthDataTypeDto.speedSeries],
+                      createdAtMillis:
+                          FakeData.fakeStartTime.millisecondsSinceEpoch,
+                    ),
+                  ),
+                ).thenAnswer(
+                  (_) async => HealthDataSyncResultDto(
+                    upsertedRecords: records,
+                    deletedRecordIds: ['deleted-id'],
+                    hasMore: true,
+                    nextSyncToken: HealthDataSyncTokenDto(
+                      token: 'next-token',
+                      dataTypes: [HealthDataTypeDto.speedSeries],
+                      createdAtMillis:
+                          FakeData.fakeStartTime.millisecondsSinceEpoch,
+                    ),
+                  ),
+                );
+
+                // When
+                final result = await client.synchronize(
+                  dataTypes: [HealthDataType.speedSeries],
+                  syncToken: token,
+                );
+
+                // Then
+                expect(result.upsertedRecords, hasLength(2));
+                final speedRecords = result.upsertedRecords
+                    .cast<SpeedSeriesRecord>();
+                expect(
+                  speedRecords.first.samples.single.speed.inMetersPerSecond,
+                  3.0,
+                );
+                expect(
+                  speedRecords.last.samples.single.speed.inMetersPerSecond,
+                  45.0,
+                );
+                expect(result.deletedRecordIds, [HealthRecordId('deleted-id')]);
+                expect(result.hasMore, isTrue);
+                expect(result.nextSyncToken?.token, 'next-token');
+              },
+            );
+          });
+
           group(
             'writeRecord',
             () {
