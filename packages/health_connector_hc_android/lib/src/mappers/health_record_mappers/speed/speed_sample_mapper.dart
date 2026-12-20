@@ -21,7 +21,7 @@ extension SpeedSampleToDto on SpeedSample {
 @internal
 extension SpeedSampleDtoToDomain on SpeedSampleDto {
   SpeedSample toDomain() {
-    return SpeedSample(
+    return SpeedSample.internal(
       time: DateTime.fromMillisecondsSinceEpoch(time, isUtc: true),
       speed: Velocity.metersPerSecond(metersPerSecond),
     );

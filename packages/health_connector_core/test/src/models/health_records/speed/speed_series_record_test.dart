@@ -139,6 +139,18 @@ void main() {
       );
     });
 
+    test('throws ArgumentError when speed exceeds 150 km/h', () {
+      // Given
+      final time = DateTime.utc(2026, 1, 11);
+      const speed = Velocity.metersPerSecond(45.0);
+
+      // When & Then
+      expect(
+        () => SpeedSample(time: time, speed: speed),
+        throwsArgumentError,
+      );
+    });
+
     test('equality works correctly', () {
       final now = DateTime(2026, 1, 11);
       final sample1 = SpeedSample(

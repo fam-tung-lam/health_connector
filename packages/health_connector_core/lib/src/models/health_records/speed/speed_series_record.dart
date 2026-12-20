@@ -179,6 +179,8 @@ final class SpeedSeriesRecord extends SeriesHealthRecord<SpeedSample> {
 /// A single speed measurement within a [SpeedSeriesRecord].
 ///
 /// Represents a speed measurement at a specific point in time.
+/// Samples read from Health Connect may exceed the speed range accepted by
+/// the public constructor.
 ///
 @sinceV2_0_0
 @immutable
@@ -223,6 +225,16 @@ final class SpeedSample {
           '${kmh.toStringAsFixed(1)} km/h.',
     );
   }
+
+  /// Internal constructor for creating [SpeedSample] instances from platform
+  /// data without validation.
+  ///
+  /// **⚠️ Warning**: Not for public use.
+  @internalUse
+  SpeedSample.internal({
+    required DateTime time,
+    required this.speed,
+  }) : time = time.toUtc();
 
   /// The time at which the speed was measured, stored as a UTC instant.
   ///
