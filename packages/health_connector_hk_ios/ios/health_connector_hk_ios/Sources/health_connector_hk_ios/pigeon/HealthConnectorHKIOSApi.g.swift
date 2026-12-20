@@ -1225,7 +1225,7 @@ public struct HealthConnectorConfigDto: Hashable {
 /// iOS version and HealthKit app configuration captured during initialization.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
-public struct OperatingSystemInfoDto: Hashable {
+public struct HealthPlatformContextDto: Hashable {
   /// The major iOS version component.
   var majorVersion: Int64
   /// The minor iOS version component.
@@ -1237,13 +1237,13 @@ public struct OperatingSystemInfoDto: Hashable {
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> OperatingSystemInfoDto? {
+  static func fromList(_ pigeonVar_list: [Any?]) -> HealthPlatformContextDto? {
     let majorVersion = pigeonVar_list[0] as! Int64
     let minorVersion = pigeonVar_list[1] as! Int64
     let patchVersion = pigeonVar_list[2] as! Int64
     let healthKitUsageDescriptions = pigeonVar_list[3] as! [HealthKitUsageDescriptionDto]
 
-    return OperatingSystemInfoDto(
+    return HealthPlatformContextDto(
       majorVersion: majorVersion,
       minorVersion: minorVersion,
       patchVersion: patchVersion,
@@ -1258,7 +1258,7 @@ public struct OperatingSystemInfoDto: Hashable {
       healthKitUsageDescriptions,
     ]
   }
-  public static func == (lhs: OperatingSystemInfoDto, rhs: OperatingSystemInfoDto) -> Bool {
+  public static func == (lhs: HealthPlatformContextDto, rhs: HealthPlatformContextDto) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
@@ -1266,7 +1266,7 @@ public struct OperatingSystemInfoDto: Hashable {
   }
 
   public func hash(into hasher: inout Hasher) {
-    hasher.combine("OperatingSystemInfoDto")
+    hasher.combine("HealthPlatformContextDto")
     deepHashHealthConnectorHKIOSApi(value: majorVersion, hasher: &hasher)
     deepHashHealthConnectorHKIOSApi(value: minorVersion, hasher: &hasher)
     deepHashHealthConnectorHKIOSApi(value: patchVersion, hasher: &hasher)
@@ -10785,7 +10785,7 @@ private class HealthConnectorHKIOSApiPigeonCodecReader: FlutterStandardReader {
     case 168:
       return HealthConnectorConfigDto.fromList(self.readValue() as! [Any?])
     case 169:
-      return OperatingSystemInfoDto.fromList(self.readValue() as! [Any?])
+      return HealthPlatformContextDto.fromList(self.readValue() as! [Any?])
     case 170:
       return MetadataDto.fromList(self.readValue() as! [Any?])
     case 171:
@@ -11086,7 +11086,7 @@ private class HealthConnectorHKIOSApiPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? HealthConnectorConfigDto {
       super.writeByte(168)
       super.writeValue(value.toList())
-    } else if let value = value as? OperatingSystemInfoDto {
+    } else if let value = value as? HealthPlatformContextDto {
       super.writeByte(169)
       super.writeValue(value.toList())
     } else if let value = value as? MetadataDto {
@@ -11664,7 +11664,7 @@ class HealthConnectorNativeLogApi: HealthConnectorNativeLogApiProtocol {
 ///
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol HealthConnectorHKIOSApi {
-  func initialize(config: HealthConnectorConfigDto, completion: @escaping (Result<OperatingSystemInfoDto, Error>) -> Void)
+  func initialize(config: HealthConnectorConfigDto, completion: @escaping (Result<HealthPlatformContextDto, Error>) -> Void)
   func aggregate(request: AggregateRequestDto, completion: @escaping (Result<Double, Error>) -> Void)
   func aggregateByDay(request: AggregateRequestDto, completion: @escaping (Result<[DailyAggregateResultDto], Error>) -> Void)
   func deleteRecords(request: DeleteRecordsRequestDto, completion: @escaping (Result<Void, Error>) -> Void)

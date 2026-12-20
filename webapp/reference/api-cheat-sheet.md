@@ -17,7 +17,7 @@ if (status != HealthPlatformStatus.available) return;
 final connector = await HealthConnector.create();
 ```
 
-Each connector exposes an immutable `operatingSystemInfo` snapshot. Use
+Each connector exposes an immutable `healthPlatformContext` snapshot. Use
 `getSupportStatusFor(requirements)` to synchronously check the
 `healthPlatformRequirements` of a data type, exercise type, exercise event, or
 platform feature against that snapshot.

@@ -32,7 +32,7 @@ void main() {
     HealthConnectorHCClient.platformClient = api;
     when(() => api.initialize(any())).thenAnswer(
       (_) async =>
-          OperatingSystemInfoDto(apiLevel: 34, sdkExtensionVersions: []),
+          HealthPlatformContextDto(apiLevel: 34, sdkExtensionVersions: []),
     );
     client = await HealthConnectorHCClient.create();
   });

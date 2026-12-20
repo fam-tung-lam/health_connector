@@ -4,6 +4,23 @@ Health Connector SDK follows semantic versioning. Major releases contain
 breaking changes, while minor releases may add replacement APIs and deprecate
 older ones before the next major release removes them.
 
+## v3.15.x → v3.16.0
+
+Use `connector.healthPlatformContext` to access the snapshot captured at
+connector creation. It includes the Android API level and SDK Extension
+versions or the iOS version and HealthKit usage description declarations.
+
+| Deprecated API | Replacement |
+|---|---|
+| `connector.operatingSystemInfo` | `connector.healthPlatformContext` |
+| `OperatingSystemInfo` | `HealthPlatformContext` |
+| `AndroidOperatingSystemInfo` | `AndroidHealthPlatformContext` |
+| `IOSOperatingSystemInfo` | `IOSHealthPlatformContext` |
+
+The deprecated getter and type aliases remain available throughout the 3.x
+series and will be removed in 4.0.0. Continue using `getSupportStatusFor()`
+for runtime platform support checks.
+
 ## v3.11.x → v3.12.0
 
 No API migration is required. Version 3.12.0 adds
@@ -42,8 +59,9 @@ Check a record's `dataType`, a permission's data type or feature, or
 `ExerciseSessionSegmentEvent.extendedFieldsRequirements` for Extension 21
 fields. `getSupportStatusFor()` accepts the requirements list directly.
 
-Use `connector.operatingSystemInfo` when you need the immutable Android API and
-SDK Extension snapshot or iOS semantic version.
+In 3.11.0, `connector.operatingSystemInfo` exposes the immutable Android API and
+SDK Extension snapshot or iOS semantic version. Use `connector.healthPlatformContext`
+from 3.16.0 onward.
 
 New public APIs in 3.11.0 include:
 

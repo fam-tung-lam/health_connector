@@ -8,7 +8,11 @@
   encounters a missing or blank required usage description.
   ([#269](https://github.com/fam-tung-lam/health_connector/issues/269)).
 - **FEAT**(core): Expose the app's HealthKit usage descriptions as a list of
-  `HealthKitUsageDescription` values in `IOSOperatingSystemInfo`.
+  `HealthKitUsageDescription` values in `IOSHealthPlatformContext`.
+- **FEAT**: Rename the platform snapshot to `HealthPlatformContext` and
+  `HealthConnector.healthPlatformContext`. The previous getter and type names
+  remain deprecated until 4.0.0
+  ([#270](https://github.com/fam-tung-lam/health_connector/issues/270)).
 
 ## 3.15.0
 

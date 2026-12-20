@@ -31,7 +31,7 @@ void main() {
     api = MockApi();
     HealthConnectorHKClient.platformClient = api;
     when(() => api.initialize(any())).thenAnswer(
-      (_) async => OperatingSystemInfoDto(
+      (_) async => HealthPlatformContextDto(
         majorVersion: 18,
         minorVersion: 0,
         patchVersion: 0,

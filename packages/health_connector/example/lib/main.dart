@@ -262,7 +262,7 @@ class _ExampleAppHomePageState extends State<ExampleAppHomePage> {
       return;
     }
 
-    _log('Operating system: ${connector.operatingSystemInfo}');
+    _log('Health platform context: ${connector.healthPlatformContext}');
 
     final requirementsByName = <String, List<HealthPlatformRequirement>>{
       'Steps': HealthDataType.steps.healthPlatformRequirements,

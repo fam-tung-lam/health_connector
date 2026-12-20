@@ -1,7 +1,7 @@
 import 'package:health_connector_core/src/annotations/annotations.dart';
 import 'package:health_connector_core/src/models/health_platform.dart';
-import 'package:health_connector_core/src/models/operating_system_info/android_sdk_extension_version.dart';
-import 'package:health_connector_core/src/models/operating_system_info/ios_version.dart';
+import 'package:health_connector_core/src/models/health_platform_context/android_sdk_extension_version.dart';
+import 'package:health_connector_core/src/models/health_platform_context/ios_version.dart';
 import 'package:meta/meta.dart' show immutable;
 
 /// A runtime support requirement for one health platform.

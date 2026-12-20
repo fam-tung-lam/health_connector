@@ -154,7 +154,7 @@ void main() {
             'captures the iOS version and usage descriptions at creation',
             () async {
               when(() => mockApi.initialize(any())).thenAnswer(
-                (_) async => OperatingSystemInfoDto(
+                (_) async => HealthPlatformContextDto(
                   majorVersion: 18,
                   minorVersion: 2,
                   patchVersion: 1,
@@ -168,11 +168,11 @@ void main() {
 
               expect(client, isA<HealthConnectorHKClient>());
               expect(
-                client.operatingSystemInfo.version,
+                client.healthPlatformContext.version,
                 const IOSVersion(18, 2, 1),
               );
               expect(
-                client.operatingSystemInfo.healthKitUsageDescriptions,
+                client.healthPlatformContext.healthKitUsageDescriptions,
                 [HealthKitUsageDescription.share],
               );
               verify(() => mockApi.initialize(any())).called(1);
@@ -189,7 +189,7 @@ void main() {
           List<HealthKitUsageDescriptionDto> usageDescriptions,
         ) async {
           when(() => mockApi.initialize(any())).thenAnswer(
-            (_) async => OperatingSystemInfoDto(
+            (_) async => HealthPlatformContextDto(
               majorVersion: 18,
               minorVersion: 0,
               patchVersion: 0,
@@ -422,7 +422,7 @@ void main() {
           setUp(
             () async {
               when(() => mockApi.initialize(any())).thenAnswer(
-                (_) async => OperatingSystemInfoDto(
+                (_) async => HealthPlatformContextDto(
                   majorVersion: 18,
                   minorVersion: 0,
                   patchVersion: 0,

@@ -44,11 +44,11 @@ void main() {
     });
   });
 
-  group('AndroidOperatingSystemInfo', () {
+  group('AndroidHealthPlatformContext', () {
     test(
       'returns a present extension version and zero for an absent track',
       () {
-        const info = AndroidOperatingSystemInfo(
+        const info = AndroidHealthPlatformContext(
           apiLevel: 35,
           sdkExtensionVersions: [
             AndroidSDKExtensionVersion(

@@ -6,10 +6,10 @@ import 'package:health_connector_hk_ios/src/mappers/health_connector_error_code_
 import 'package:health_connector_hk_ios/src/mappers/health_data_sync/health_data_sync_result_mapper.dart';
 import 'package:health_connector_hk_ios/src/mappers/health_data_sync/health_data_sync_token_mapper.dart';
 import 'package:health_connector_hk_ios/src/mappers/health_data_type_mapper.dart';
+import 'package:health_connector_hk_ios/src/mappers/health_platform_context_mapper.dart';
 import 'package:health_connector_hk_ios/src/mappers/health_record_mappers/exercise/exercise_route_mapper.dart';
 import 'package:health_connector_hk_ios/src/mappers/health_record_mappers/health_record_id_mapper.dart';
 import 'package:health_connector_hk_ios/src/mappers/health_record_mappers/health_record_mapper.dart';
-import 'package:health_connector_hk_ios/src/mappers/operating_system_info_mapper.dart';
 import 'package:health_connector_hk_ios/src/mappers/permission_mappers/permission_mapper.dart';
 import 'package:health_connector_hk_ios/src/mappers/request_and_response_mappers/request_and_response_mapper.dart';
 import 'package:health_connector_hk_ios/src/mappers/user_characteristic_mapper.dart';
@@ -56,13 +56,13 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
       HealthConnectorHKNativeLogApi.init();
     }
 
-    final operatingSystemInfoDto = await _platformClient.initialize(
+    final healthPlatformContextDto = await _platformClient.initialize(
       config.toDto(),
     );
 
     return HealthConnectorHKClient._(
       config,
-      operatingSystemInfoDto.toDomain(),
+      healthPlatformContextDto.toDomain(),
     );
   }
 
@@ -125,13 +125,13 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
     }
   }
 
-  const HealthConnectorHKClient._(this._config, this.operatingSystemInfo);
+  const HealthConnectorHKClient._(this._config, this.healthPlatformContext);
 
   final HealthConnectorConfig _config;
 
-  @sinceV3_11_0
+  @sinceV3_16_0
   @override
-  final IOSOperatingSystemInfo operatingSystemInfo;
+  final IOSHealthPlatformContext healthPlatformContext;
 
   @override
   HealthConnectorConfig get config => _config;
@@ -894,7 +894,7 @@ class HealthConnectorHKClient implements HealthConnectorPlatformClient {
   void _validateUsageDescriptions(
     Iterable<HealthKitUsageDescription> requiredDescriptions,
   ) {
-    final declared = operatingSystemInfo.healthKitUsageDescriptions;
+    final declared = healthPlatformContext.healthKitUsageDescriptions;
     final missingKeys = [
       for (final description in HealthKitUsageDescription.values)
         if (requiredDescriptions.contains(description) &&

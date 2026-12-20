@@ -29,14 +29,15 @@ final class HealthConnectorImpl implements HealthConnector {
   @override
   HealthPlatform get healthPlatform => _healthPlatform;
 
-  OperatingSystemInfo get operatingSystemInfo => _client.operatingSystemInfo;
+  HealthPlatformContext get healthPlatformContext =>
+      _client.healthPlatformContext;
 
   HealthPlatformSupportStatus getSupportStatusFor(
     List<HealthPlatformRequirement> requirements,
   ) => resolveHealthPlatformSupportStatus(
     requirements: requirements,
     healthPlatform: healthPlatform,
-    operatingSystemInfo: operatingSystemInfo,
+    healthPlatformContext: healthPlatformContext,
   );
 
   @override
