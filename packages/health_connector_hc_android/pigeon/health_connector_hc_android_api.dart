@@ -44,9 +44,9 @@ class AndroidSDKExtensionVersionDto {
   final int extensionVersion;
 }
 
-/// Android operating-system facts captured during initialization.
-class OperatingSystemInfoDto {
-  OperatingSystemInfoDto({
+/// Android API level and SDK Extension versions captured during initialization.
+class HealthPlatformContextDto {
+  HealthPlatformContextDto({
     required this.apiLevel,
     required this.sdkExtensionVersions,
   });
@@ -2963,7 +2963,7 @@ abstract class HealthConnectorHCAndroidApi {
   /// This method must be called before any other Health Connector operations
   /// to properly configure the native platform code, including logger settings.
   @async
-  OperatingSystemInfoDto initialize(HealthConnectorConfigDto config);
+  HealthPlatformContextDto initialize(HealthConnectorConfigDto config);
 
   @async
   void launchHealthConnectPageInGooglePlay();

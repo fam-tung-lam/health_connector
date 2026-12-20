@@ -131,7 +131,7 @@ abstract interface class HealthConnector {
           message: 'HealthConnector created successfully',
           context: {
             'platform': healthPlatform.name,
-            'operating_system_info': healthPlatformClient.operatingSystemInfo
+            'operating_system_info': healthPlatformClient.healthPlatformContext
                 .toString(),
           },
         );
@@ -1324,7 +1324,7 @@ abstract interface class HealthConnector {
 /// [HealthConnector.create].
 @sinceV3_11_0
 extension HealthConnectorPlatformSupport on HealthConnector {
-  /// Device operating-system facts captured during
+  /// Health platform environment and app configuration captured during
   /// [HealthConnector.create].
   ///
   /// The snapshot remains unchanged for the lifetime of this connector.
@@ -1332,22 +1332,27 @@ extension HealthConnectorPlatformSupport on HealthConnector {
   ///
   /// Throws [UnsupportedOperationException] when this connector was not
   /// returned by [HealthConnector.create].
-  @sinceV3_11_0
-  OperatingSystemInfo get operatingSystemInfo {
+  @sinceV3_16_0
+  HealthPlatformContext get healthPlatformContext {
     final connector = this;
     if (connector is HealthConnectorImpl) {
-      return connector.operatingSystemInfo;
+      return connector.healthPlatformContext;
     }
 
     throw const UnsupportedOperationException(
-      'Operating-system information is available only on connectors returned '
+      'Health platform context is available only on connectors returned '
       'by HealthConnector.create().',
     );
   }
 
+  /// Deprecated alias for [healthPlatformContext].
+  @sinceV3_11_0
+  @Deprecated('Use healthPlatformContext instead. Will be removed in 4.0.0.')
+  HealthPlatformContext get operatingSystemInfo => healthPlatformContext;
+
   /// Resolves whether this device satisfies [requirements].
   ///
-  /// This check is synchronous and uses [operatingSystemInfo] together with
+  /// This check is synchronous and uses [healthPlatformContext] together with
   /// the supplied platform requirements.
   ///
   /// Throws [UnsupportedOperationException] when this connector was not
@@ -1358,6 +1363,6 @@ extension HealthConnectorPlatformSupport on HealthConnector {
   ) => resolveHealthPlatformSupportStatus(
     requirements: requirements,
     healthPlatform: healthPlatform,
-    operatingSystemInfo: operatingSystemInfo,
+    healthPlatformContext: healthPlatformContext,
   );
 }

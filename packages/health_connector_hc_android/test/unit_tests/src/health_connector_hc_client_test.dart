@@ -201,7 +201,7 @@ void main() {
             'initializes and returns client instance',
             () async {
               when(() => mockApi.initialize(any())).thenAnswer(
-                (_) async => OperatingSystemInfoDto(
+                (_) async => HealthPlatformContextDto(
                   apiLevel: 34,
                   sdkExtensionVersions: [
                     AndroidSDKExtensionVersionDto(
@@ -215,8 +215,8 @@ void main() {
               final client = await HealthConnectorHCClient.create();
 
               expect(client, isA<HealthConnectorHCClient>());
-              expect(client.operatingSystemInfo.apiLevel, 34);
-              expect(client.operatingSystemInfo.extensionVersionOf(34), 21);
+              expect(client.healthPlatformContext.apiLevel, 34);
+              expect(client.healthPlatformContext.extensionVersionOf(34), 21);
               verify(() => mockApi.initialize(any())).called(1);
             },
           );
@@ -231,7 +231,7 @@ void main() {
           setUp(
             () async {
               when(() => mockApi.initialize(any())).thenAnswer(
-                (_) async => OperatingSystemInfoDto(
+                (_) async => HealthPlatformContextDto(
                   apiLevel: 34,
                   sdkExtensionVersions: [],
                 ),

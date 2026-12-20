@@ -2,7 +2,7 @@ import 'package:health_connector_core/health_connector_core_internal.dart';
 import 'package:test/test.dart';
 
 void main() {
-  const androidInfo = AndroidOperatingSystemInfo(
+  const androidInfo = AndroidHealthPlatformContext(
     apiLevel: 34,
     sdkExtensionVersions: [
       AndroidSDKExtensionVersion(
@@ -11,7 +11,7 @@ void main() {
       ),
     ],
   );
-  const iosInfo = IOSOperatingSystemInfo(version: IOSVersion(17, 4));
+  const iosInfo = IOSHealthPlatformContext(version: IOSVersion(17, 4));
 
   group('resolveHealthPlatformSupportStatus', () {
     test(
@@ -24,7 +24,7 @@ void main() {
         final status = resolveHealthPlatformSupportStatus(
           requirements: requirements,
           healthPlatform: HealthPlatform.healthConnect,
-          operatingSystemInfo: androidInfo,
+          healthPlatformContext: androidInfo,
         );
 
         expect(
@@ -47,7 +47,7 @@ void main() {
         final status = resolveHealthPlatformSupportStatus(
           requirements: requirements,
           healthPlatform: HealthPlatform.healthConnect,
-          operatingSystemInfo: androidInfo,
+          healthPlatformContext: androidInfo,
         );
 
         expect(
@@ -69,7 +69,7 @@ void main() {
         const requirements = [
           HealthConnectRequirement.android14OrLaterWithSDKExtension13,
         ];
-        const operatingSystemInfo = AndroidOperatingSystemInfo(
+        const healthPlatformContext = AndroidHealthPlatformContext(
           apiLevel: 33,
           sdkExtensionVersions: [],
         );
@@ -77,7 +77,7 @@ void main() {
         final status = resolveHealthPlatformSupportStatus(
           requirements: requirements,
           healthPlatform: HealthPlatform.healthConnect,
-          operatingSystemInfo: operatingSystemInfo,
+          healthPlatformContext: healthPlatformContext,
         );
 
         expect(
@@ -99,7 +99,7 @@ void main() {
       final status = resolveHealthPlatformSupportStatus(
         requirements: requirements,
         healthPlatform: HealthPlatform.healthConnect,
-        operatingSystemInfo: androidInfo,
+        healthPlatformContext: androidInfo,
       );
 
       expect(
@@ -124,7 +124,7 @@ void main() {
       final status = resolveHealthPlatformSupportStatus(
         requirements: requirements,
         healthPlatform: HealthPlatform.appleHealth,
-        operatingSystemInfo: iosInfo,
+        healthPlatformContext: iosInfo,
       );
 
       expect(
@@ -143,7 +143,7 @@ void main() {
       final status = resolveHealthPlatformSupportStatus(
         requirements: requirements,
         healthPlatform: HealthPlatform.appleHealth,
-        operatingSystemInfo: iosInfo,
+        healthPlatformContext: iosInfo,
       );
 
       expect(status, isA<HealthPlatformSupported>());

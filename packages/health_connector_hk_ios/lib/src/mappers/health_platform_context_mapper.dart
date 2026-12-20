@@ -2,12 +2,12 @@ import 'package:health_connector_core/health_connector_core_internal.dart';
 import 'package:health_connector_hk_ios/src/pigeon/health_connector_hk_ios_api.g.dart';
 import 'package:meta/meta.dart' show internal;
 
-/// Maps an iOS operating-system DTO to the domain model.
-@sinceV3_11_0
+/// Maps an iOS health platform context DTO to the domain model.
+@sinceV3_16_0
 @internal
-extension OperatingSystemInfoDtoToDomain on OperatingSystemInfoDto {
-  /// Converts this DTO to an [IOSOperatingSystemInfo].
-  IOSOperatingSystemInfo toDomain() => IOSOperatingSystemInfo(
+extension HealthPlatformContextDtoToDomain on HealthPlatformContextDto {
+  /// Converts this DTO to an [IOSHealthPlatformContext].
+  IOSHealthPlatformContext toDomain() => IOSHealthPlatformContext(
     version: IOSVersion(majorVersion, minorVersion, patchVersion),
     healthKitUsageDescriptions: List.unmodifiable(
       healthKitUsageDescriptions.map(

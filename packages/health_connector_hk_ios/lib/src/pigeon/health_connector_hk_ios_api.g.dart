@@ -1437,8 +1437,8 @@ class HealthConnectorConfigDto {
 }
 
 /// iOS version and HealthKit app configuration captured during initialization.
-class OperatingSystemInfoDto {
-  OperatingSystemInfoDto({
+class HealthPlatformContextDto {
+  HealthPlatformContextDto({
     required this.majorVersion,
     required this.minorVersion,
     required this.patchVersion,
@@ -1470,9 +1470,9 @@ class OperatingSystemInfoDto {
     return _toList();
   }
 
-  static OperatingSystemInfoDto decode(Object result) {
+  static HealthPlatformContextDto decode(Object result) {
     result as List<Object?>;
-    return OperatingSystemInfoDto(
+    return HealthPlatformContextDto(
       majorVersion: result[0]! as int,
       minorVersion: result[1]! as int,
       patchVersion: result[2]! as int,
@@ -1484,7 +1484,8 @@ class OperatingSystemInfoDto {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! OperatingSystemInfoDto || other.runtimeType != runtimeType) {
+    if (other is! HealthPlatformContextDto ||
+        other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -12971,7 +12972,7 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is HealthConnectorConfigDto) {
       buffer.putUint8(168);
       writeValue(buffer, value.encode());
-    } else if (value is OperatingSystemInfoDto) {
+    } else if (value is HealthPlatformContextDto) {
       buffer.putUint8(169);
       writeValue(buffer, value.encode());
     } else if (value is MetadataDto) {
@@ -13768,7 +13769,7 @@ class _PigeonCodec extends StandardMessageCodec {
       case 168:
         return HealthConnectorConfigDto.decode(readValue(buffer)!);
       case 169:
-        return OperatingSystemInfoDto.decode(readValue(buffer)!);
+        return HealthPlatformContextDto.decode(readValue(buffer)!);
       case 170:
         return MetadataDto.decode(readValue(buffer)!);
       case 171:
@@ -14039,7 +14040,7 @@ class HealthConnectorHKIOSApi {
 
   final String pigeonVar_messageChannelSuffix;
 
-  Future<OperatingSystemInfoDto> initialize(
+  Future<HealthPlatformContextDto> initialize(
     HealthConnectorConfigDto config,
   ) async {
     final pigeonVar_channelName =
@@ -14059,7 +14060,7 @@ class HealthConnectorHKIOSApi {
       pigeonVar_channelName,
       isNullValid: false,
     );
-    return pigeonVar_replyValue! as OperatingSystemInfoDto;
+    return pigeonVar_replyValue! as HealthPlatformContextDto;
   }
 
   Future<double> aggregate(AggregateRequestDto request) async {

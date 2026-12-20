@@ -28,8 +28,8 @@ class HealthConnectorConfigDto {
 }
 
 /// iOS version and HealthKit app configuration captured during initialization.
-class OperatingSystemInfoDto {
-  OperatingSystemInfoDto({
+class HealthPlatformContextDto {
+  HealthPlatformContextDto({
     required this.majorVersion,
     required this.minorVersion,
     required this.patchVersion,
@@ -5137,7 +5137,7 @@ abstract class HealthConnectorNativeLogApi {
 @HostApi()
 abstract class HealthConnectorHKIOSApi {
   @async
-  OperatingSystemInfoDto initialize(HealthConnectorConfigDto config);
+  HealthPlatformContextDto initialize(HealthConnectorConfigDto config);
 
   @async
   double aggregate(AggregateRequestDto request);

@@ -32,7 +32,7 @@ public class HealthConnectorHkIosPlugin: NSObject, FlutterPlugin, HealthConnecto
     ///   - completion: Called with a `Result` indicating success or failure
     func initialize(
         config: HealthConnectorConfigDto,
-        completion: @escaping (Result<OperatingSystemInfoDto, Error>) -> Void
+        completion: @escaping (Result<HealthPlatformContextDto, Error>) -> Void
     ) {
         let operation = "initialize"
         // Note: isLoggerEnabled context is valuable here
@@ -64,9 +64,9 @@ public class HealthConnectorHkIosPlugin: NSObject, FlutterPlugin, HealthConnecto
                 context: context
             )
 
-            let operatingSystemInfo = ProcessInfo.processInfo.operatingSystemVersion
-                .toOperatingSystemInfoDto(usageDescriptions: healthClient.usageDescriptions)
-            completion(.success(operatingSystemInfo))
+            let healthPlatformContext = ProcessInfo.processInfo.operatingSystemVersion
+                .toHealthPlatformContextDto(usageDescriptions: healthClient.usageDescriptions)
+            completion(.success(healthPlatformContext))
         } catch {
             HealthConnectorLogger.error(
                 tag: Self.tag,

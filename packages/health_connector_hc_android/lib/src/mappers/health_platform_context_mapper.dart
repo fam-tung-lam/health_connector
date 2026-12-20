@@ -14,12 +14,12 @@ extension AndroidSDKExtensionVersionDtoToDomain
   );
 }
 
-/// Maps an Android operating-system DTO to the domain model.
-@sinceV3_11_0
+/// Maps an Android health platform context DTO to the domain model.
+@sinceV3_16_0
 @internal
-extension OperatingSystemInfoDtoToDomain on OperatingSystemInfoDto {
-  /// Converts this DTO to an [AndroidOperatingSystemInfo].
-  AndroidOperatingSystemInfo toDomain() => AndroidOperatingSystemInfo(
+extension HealthPlatformContextDtoToDomain on HealthPlatformContextDto {
+  /// Converts this DTO to an [AndroidHealthPlatformContext].
+  AndroidHealthPlatformContext toDomain() => AndroidHealthPlatformContext(
     apiLevel: apiLevel,
     sdkExtensionVersions: List.unmodifiable(
       sdkExtensionVersions.map((version) => version.toDomain()),

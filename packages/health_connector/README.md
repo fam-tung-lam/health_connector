@@ -539,7 +539,7 @@ try {
 
 Data types, exercise types, exercise events, and platform features expose
 `healthPlatformRequirements`. Resolve them against the platform and immutable
-OS snapshot captured when the connector was created:
+health platform context captured when the connector was created:
 
 ```dart
 final status = connector.getSupportStatusFor(
@@ -547,7 +547,7 @@ final status = connector.getSupportStatusFor(
 );
 if (!status.isSupported) return;
 
-print(connector.operatingSystemInfo);
+print(connector.healthPlatformContext);
 ```
 
 For `HealthPlatformFeature`, also call `getFeatureStatus()` because native

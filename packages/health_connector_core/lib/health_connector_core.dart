@@ -31,6 +31,22 @@ export 'src/models/health_data_types/health_data_type.dart'
         MacronutrientDataType;
 export 'src/models/health_platform.dart'
     show HealthPlatform, HealthPlatformStatus;
+export 'src/models/health_platform_context/android_sdk_extension_version.dart'
+    show AndroidSDKExtensionVersion;
+export 'src/models/health_platform_context/health_kit_usage_description.dart'
+    show HealthKitUsageDescription;
+export 'src/models/health_platform_context/health_platform_context.dart'
+    show
+        HealthPlatformContext,
+        AndroidHealthPlatformContext,
+        IOSHealthPlatformContext,
+        // ignore: deprecated_member_use_from_same_package
+        OperatingSystemInfo,
+        // ignore: deprecated_member_use_from_same_package
+        AndroidOperatingSystemInfo,
+        // ignore: deprecated_member_use_from_same_package
+        IOSOperatingSystemInfo;
+export 'src/models/health_platform_context/ios_version.dart' show IOSVersion;
 export 'src/models/health_platform_features/health_platform_feature.dart'
     show HealthPlatformFeature, HealthPlatformFeatureStatus;
 export 'src/models/health_platform_requirements/health_platform_requirement.dart'
@@ -70,16 +86,6 @@ export 'src/models/measurement_units/measurement_unit.dart'
         Volume;
 export 'src/models/metadata/metadata.dart'
     show Metadata, Device, DeviceType, RecordingMethod, DataOrigin;
-export 'src/models/operating_system_info/android_sdk_extension_version.dart'
-    show AndroidSDKExtensionVersion;
-export 'src/models/operating_system_info/health_kit_usage_description.dart'
-    show HealthKitUsageDescription;
-export 'src/models/operating_system_info/ios_version.dart' show IOSVersion;
-export 'src/models/operating_system_info/operating_system_info.dart'
-    show
-        OperatingSystemInfo,
-        AndroidOperatingSystemInfo,
-        IOSOperatingSystemInfo;
 export 'src/models/permissions/permission.dart'
     show
         HealthPlatformFeaturePermission,

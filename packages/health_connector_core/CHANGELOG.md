@@ -1,8 +1,12 @@
 ## Unreleased
 
 - **FEAT**: Add a `healthKitUsageDescriptions` list of
-  `HealthKitUsageDescription` values to `IOSOperatingSystemInfo` for the
+  `HealthKitUsageDescription` values to `IOSHealthPlatformContext` for the
   non-empty HealthKit usage descriptions declared by the app.
+- **FEAT**: Rename `OperatingSystemInfo` to `HealthPlatformContext`,
+  with `AndroidHealthPlatformContext` and `IOSHealthPlatformContext` variants.
+  The previous names remain deprecated aliases until 4.0.0
+  ([#270](https://github.com/fam-tung-lam/health_connector/issues/270)).
 
 ## 3.14.0
 

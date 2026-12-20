@@ -6,11 +6,11 @@ import 'package:health_connector_hc_android/src/mappers/health_connector_config_
 import 'package:health_connector_hc_android/src/mappers/health_data_sync/health_data_sync_result_mapper.dart';
 import 'package:health_connector_hc_android/src/mappers/health_data_sync/health_data_sync_token_mapper.dart';
 import 'package:health_connector_hc_android/src/mappers/health_data_type_mapper.dart';
+import 'package:health_connector_hc_android/src/mappers/health_platform_context_mapper.dart';
 import 'package:health_connector_hc_android/src/mappers/health_platform_feature_mapper.dart';
 import 'package:health_connector_hc_android/src/mappers/health_record_mappers/exercise/exercise_route_mapper.dart';
 import 'package:health_connector_hc_android/src/mappers/health_record_mappers/health_record_id_mapper.dart';
 import 'package:health_connector_hc_android/src/mappers/health_record_mappers/health_record_mapper.dart';
-import 'package:health_connector_hc_android/src/mappers/operating_system_info_mapper.dart';
 import 'package:health_connector_hc_android/src/mappers/permission_mappers/permission_mapper.dart';
 import 'package:health_connector_hc_android/src/mappers/permission_mappers/permission_status_mapper.dart';
 import 'package:health_connector_hc_android/src/mappers/permission_mappers/permissions_list_mapper.dart';
@@ -63,13 +63,13 @@ class HealthConnectorHCClient implements HealthConnectorPlatformClient {
       HealthConnectorHCNativeLogApi.init();
     }
 
-    final operatingSystemInfoDto = await _platformClient.initialize(
+    final healthPlatformContextDto = await _platformClient.initialize(
       config.toDto(),
     );
 
     return HealthConnectorHCClient._(
       config,
-      operatingSystemInfoDto.toDomain(),
+      healthPlatformContextDto.toDomain(),
     );
   }
 
@@ -231,13 +231,13 @@ class HealthConnectorHCClient implements HealthConnectorPlatformClient {
     }
   }
 
-  const HealthConnectorHCClient._(this._config, this.operatingSystemInfo);
+  const HealthConnectorHCClient._(this._config, this.healthPlatformContext);
 
   final HealthConnectorConfig _config;
 
-  @sinceV3_11_0
+  @sinceV3_16_0
   @override
-  final AndroidOperatingSystemInfo operatingSystemInfo;
+  final AndroidHealthPlatformContext healthPlatformContext;
 
   @override
   HealthConnectorConfig get config => _config;

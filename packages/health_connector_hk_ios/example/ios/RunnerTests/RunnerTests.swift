@@ -47,7 +47,7 @@ final class RunnerTests: XCTestCase {
         }
     }
 
-    func testOperatingSystemInfoIncludesVersionAndUsageDescriptions() throws {
+    func testHealthPlatformContextIncludesVersionAndUsageDescriptions() throws {
         // Given
         let version = OperatingSystemVersion(
             majorVersion: 17,
@@ -61,9 +61,9 @@ final class RunnerTests: XCTestCase {
         let usageDescriptions = HealthKitUsageDescriptionDto.declared(in: bundle)
 
         // When
-        let dto = version.toOperatingSystemInfoDto(usageDescriptions: usageDescriptions)
+        let dto = version.toHealthPlatformContextDto(usageDescriptions: usageDescriptions)
         let codec = HealthConnectorHKIOSApiPigeonCodec.shared
-        let decoded = try XCTUnwrap(codec.decode(codec.encode(dto)) as? OperatingSystemInfoDto)
+        let decoded = try XCTUnwrap(codec.decode(codec.encode(dto)) as? HealthPlatformContextDto)
 
         // Then
         XCTAssertEqual(decoded.majorVersion, 17)

@@ -19,11 +19,11 @@ import com.phamtunglam.health_connector_hc_android.pigeon.HealthConnectorHCAndro
 import com.phamtunglam.health_connector_hc_android.pigeon.HealthDataSyncResultDto
 import com.phamtunglam.health_connector_hc_android.pigeon.HealthDataSyncTokenDto
 import com.phamtunglam.health_connector_hc_android.pigeon.HealthDataTypeDto
+import com.phamtunglam.health_connector_hc_android.pigeon.HealthPlatformContextDto
 import com.phamtunglam.health_connector_hc_android.pigeon.HealthPlatformFeatureDto
 import com.phamtunglam.health_connector_hc_android.pigeon.HealthPlatformFeatureStatusDto
 import com.phamtunglam.health_connector_hc_android.pigeon.HealthPlatformStatusDto
 import com.phamtunglam.health_connector_hc_android.pigeon.HealthRecordDto
-import com.phamtunglam.health_connector_hc_android.pigeon.OperatingSystemInfoDto
 import com.phamtunglam.health_connector_hc_android.pigeon.PermissionRequestDto
 import com.phamtunglam.health_connector_hc_android.pigeon.PermissionRequestResultDto
 import com.phamtunglam.health_connector_hc_android.pigeon.PermissionRequestsDto
@@ -218,7 +218,7 @@ class HealthConnectorHCAndroidPlugin @VisibleForTesting internal constructor(
      */
     override fun initialize(
         config: HealthConnectorConfigDto,
-        callback: (Result<OperatingSystemInfoDto>) -> Unit,
+        callback: (Result<HealthPlatformContextDto>) -> Unit,
     ) {
         val operation = "initialize"
         val logContext = mapOf("is_logger_enabled" to config.isLoggerEnabled)
@@ -247,7 +247,7 @@ class HealthConnectorHCAndroidPlugin @VisibleForTesting internal constructor(
 
                 HealthConnectorLogger.isEnabled = config.isLoggerEnabled
 
-                val operatingSystemInfo = OperatingSystemInfoDto(
+                val healthPlatformContext = HealthPlatformContextDto(
                     apiLevel = Build.VERSION.SDK_INT.toLong(),
                     sdkExtensionVersions = SdkExtensionUtils.snapshotSdkExtensionVersions(),
                 )
@@ -257,12 +257,12 @@ class HealthConnectorHCAndroidPlugin @VisibleForTesting internal constructor(
                     operation = operation,
                     message = "Initialized Health Connector Android plugin.",
                     context = logContext + mapOf(
-                        "api_level" to operatingSystemInfo.apiLevel,
-                        "sdk_extension_versions" to operatingSystemInfo.sdkExtensionVersions,
+                        "api_level" to healthPlatformContext.apiLevel,
+                        "sdk_extension_versions" to healthPlatformContext.sdkExtensionVersions,
                     ),
                 )
 
-                operatingSystemInfo
+                healthPlatformContext
             }
         }
     }

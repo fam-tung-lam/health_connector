@@ -1113,11 +1113,11 @@ data class AndroidSDKExtensionVersionDto (
 }
 
 /**
- * Android operating-system facts captured during initialization.
+ * Android API level and SDK Extension versions captured during initialization.
  *
  * Generated class from Pigeon that represents data sent in messages.
  */
-data class OperatingSystemInfoDto (
+data class HealthPlatformContextDto (
   /** The device's `Build.VERSION.SDK_INT` value. */
   val apiLevel: Long,
   /** Present extension tracks sorted by Android API level. */
@@ -1125,10 +1125,10 @@ data class OperatingSystemInfoDto (
 )
  {
   companion object {
-    fun fromList(pigeonVar_list: List<Any?>): OperatingSystemInfoDto {
+    fun fromList(pigeonVar_list: List<Any?>): HealthPlatformContextDto {
       val apiLevel = pigeonVar_list[0] as Long
       val sdkExtensionVersions = pigeonVar_list[1] as List<AndroidSDKExtensionVersionDto>
-      return OperatingSystemInfoDto(apiLevel, sdkExtensionVersions)
+      return HealthPlatformContextDto(apiLevel, sdkExtensionVersions)
     }
   }
   fun toList(): List<Any?> {
@@ -1144,7 +1144,7 @@ data class OperatingSystemInfoDto (
     if (this === other) {
       return true
     }
-    val other = other as OperatingSystemInfoDto
+    val other = other as HealthPlatformContextDto
     return HealthConnectorHCAndroidApiPigeonUtils.deepEquals(this.apiLevel, other.apiLevel) && HealthConnectorHCAndroidApiPigeonUtils.deepEquals(this.sdkExtensionVersions, other.sdkExtensionVersions)
   }
 
@@ -5936,7 +5936,7 @@ private open class HealthConnectorHCAndroidApiPigeonCodec : StandardMessageCodec
       }
       162.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          OperatingSystemInfoDto.fromList(it)
+          HealthPlatformContextDto.fromList(it)
         }
       }
       163.toByte() -> {
@@ -6446,7 +6446,7 @@ private open class HealthConnectorHCAndroidApiPigeonCodec : StandardMessageCodec
         stream.write(161)
         writeValue(stream, value.toList())
       }
-      is OperatingSystemInfoDto -> {
+      is HealthPlatformContextDto -> {
         stream.write(162)
         writeValue(stream, value.toList())
       }
@@ -6808,7 +6808,7 @@ interface HealthConnectorHCAndroidApi {
    * This method must be called before any other Health Connector operations
    * to properly configure the native platform code, including logger settings.
    */
-  fun initialize(config: HealthConnectorConfigDto, callback: (Result<OperatingSystemInfoDto>) -> Unit)
+  fun initialize(config: HealthConnectorConfigDto, callback: (Result<HealthPlatformContextDto>) -> Unit)
   fun launchHealthConnectPageInGooglePlay(callback: (Result<Unit>) -> Unit)
   fun aggregate(request: AggregateRequestDto, callback: (Result<Double>) -> Unit)
   fun aggregateByDay(request: AggregateRequestDto, callback: (Result<List<DailyAggregateResultDto>>) -> Unit)
@@ -6843,7 +6843,7 @@ interface HealthConnectorHCAndroidApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val configArg = args[0] as HealthConnectorConfigDto
-            api.initialize(configArg) { result: Result<OperatingSystemInfoDto> ->
+            api.initialize(configArg) { result: Result<HealthPlatformContextDto> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(HealthConnectorHCAndroidApiPigeonUtils.wrapError(error))

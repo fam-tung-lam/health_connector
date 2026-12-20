@@ -1,9 +1,9 @@
 import 'package:health_connector_core/src/annotations/annotations.dart';
 import 'package:health_connector_core/src/models/health_platform.dart';
+import 'package:health_connector_core/src/models/health_platform_context/android_sdk_extension_version.dart';
+import 'package:health_connector_core/src/models/health_platform_context/health_platform_context.dart';
 import 'package:health_connector_core/src/models/health_platform_requirements/health_platform_requirement.dart';
 import 'package:health_connector_core/src/models/health_platform_requirements/health_platform_support_status.dart';
-import 'package:health_connector_core/src/models/operating_system_info/android_sdk_extension_version.dart';
-import 'package:health_connector_core/src/models/operating_system_info/operating_system_info.dart';
 
 /// Resolves whether [requirements] are satisfied by the current device.
 @sinceV3_11_0
@@ -11,7 +11,7 @@ import 'package:health_connector_core/src/models/operating_system_info/operating
 HealthPlatformSupportStatus resolveHealthPlatformSupportStatus({
   required List<HealthPlatformRequirement> requirements,
   required HealthPlatform healthPlatform,
-  required OperatingSystemInfo operatingSystemInfo,
+  required HealthPlatformContext healthPlatformContext,
 }) {
   HealthPlatformRequirement? requirement;
   for (final candidate in requirements) {
@@ -27,7 +27,7 @@ HealthPlatformSupportStatus resolveHealthPlatformSupportStatus({
     );
   }
 
-  return switch ((requirement, operatingSystemInfo)) {
+  return switch ((requirement, healthPlatformContext)) {
     (
       HealthConnectRequirement(
         minApiLevel: null,
@@ -40,19 +40,19 @@ HealthPlatformSupportStatus resolveHealthPlatformSupportStatus({
       const HealthPlatformSupported(),
     (
       final HealthConnectRequirement requirement,
-      final AndroidOperatingSystemInfo operatingSystemInfo,
+      final AndroidHealthPlatformContext healthPlatformContext,
     ) =>
       _resolveHealthConnectRequirement(
         requirement: requirement,
-        operatingSystemInfo: operatingSystemInfo,
+        healthPlatformContext: healthPlatformContext,
       ),
     (
       final AppleHealthRequirement requirement,
-      final IOSOperatingSystemInfo operatingSystemInfo,
+      final IOSHealthPlatformContext healthPlatformContext,
     ) =>
       _resolveAppleHealthRequirement(
         requirement: requirement,
-        operatingSystemInfo: operatingSystemInfo,
+        healthPlatformContext: healthPlatformContext,
       ),
     _ => HealthPlatformNotSupported(
       reason: HealthPlatformNotSupportedReason.healthPlatform,
@@ -63,15 +63,15 @@ HealthPlatformSupportStatus resolveHealthPlatformSupportStatus({
 
 HealthPlatformSupportStatus _resolveHealthConnectRequirement({
   required HealthConnectRequirement requirement,
-  required AndroidOperatingSystemInfo operatingSystemInfo,
+  required AndroidHealthPlatformContext healthPlatformContext,
 }) {
   final minApiLevel = requirement.minApiLevel;
-  if (minApiLevel != null && operatingSystemInfo.apiLevel < minApiLevel) {
+  if (minApiLevel != null && healthPlatformContext.apiLevel < minApiLevel) {
     return HealthPlatformNotSupported(
       reason: HealthPlatformNotSupportedReason.operatingSystemVersion,
       message:
           'Requires Android API level $minApiLevel or newer; '
-          'the device runs API level ${operatingSystemInfo.apiLevel}.',
+          'the device runs API level ${healthPlatformContext.apiLevel}.',
       requirement: requirement,
     );
   }
@@ -80,7 +80,7 @@ HealthPlatformSupportStatus _resolveHealthConnectRequirement({
   if (minimumExtension != null) {
     final actualExtension = AndroidSDKExtensionVersion(
       androidApiLevel: minimumExtension.androidApiLevel,
-      extensionVersion: operatingSystemInfo.extensionVersionOf(
+      extensionVersion: healthPlatformContext.extensionVersionOf(
         minimumExtension.androidApiLevel,
       ),
     );
@@ -102,15 +102,15 @@ HealthPlatformSupportStatus _resolveHealthConnectRequirement({
 
 HealthPlatformSupportStatus _resolveAppleHealthRequirement({
   required AppleHealthRequirement requirement,
-  required IOSOperatingSystemInfo operatingSystemInfo,
+  required IOSHealthPlatformContext healthPlatformContext,
 }) {
   final minIOSVersion = requirement.minIOSVersion;
-  if (minIOSVersion != null && operatingSystemInfo.version < minIOSVersion) {
+  if (minIOSVersion != null && healthPlatformContext.version < minIOSVersion) {
     return HealthPlatformNotSupported(
       reason: HealthPlatformNotSupportedReason.operatingSystemVersion,
       message:
           'Requires iOS $minIOSVersion or newer; the device runs '
-          'iOS ${operatingSystemInfo.version}.',
+          'iOS ${healthPlatformContext.version}.',
       requirement: requirement,
     );
   }

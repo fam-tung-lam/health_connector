@@ -1,3 +1,4 @@
+import 'package:health_connector/health_connector.dart' as public_api;
 import 'package:health_connector/health_connector_internal.dart';
 import 'package:health_connector/src/health_connector_impl.dart';
 import 'package:health_connector_hk_ios/health_connector_hk_ios.dart';
@@ -104,8 +105,8 @@ void main() {
   setUp(
     () {
       mockClient = MockHealthConnectorClient();
-      when(() => mockClient.operatingSystemInfo).thenReturn(
-        const AndroidOperatingSystemInfo(
+      when(() => mockClient.healthPlatformContext).thenReturn(
+        const AndroidHealthPlatformContext(
           apiLevel: 34,
           sdkExtensionVersions: [],
         ),
@@ -118,10 +119,10 @@ void main() {
     () {
       test(
         'GIVEN initialized platform facts → '
-        'WHEN operatingSystemInfo is read → '
+        'WHEN healthPlatformContext is read → '
         'THEN returns the client snapshot',
         () {
-          const expected = AndroidOperatingSystemInfo(
+          const expected = AndroidHealthPlatformContext(
             apiLevel: 34,
             sdkExtensionVersions: [],
           );
@@ -131,18 +132,73 @@ void main() {
             healthPlatformClient: mockClient,
           );
 
-          expect(connector.operatingSystemInfo, expected);
+          expect(connector.healthPlatformContext, expected);
+        },
+      );
+
+      test(
+        'GIVEN an Android snapshot constructed with the deprecated type → '
+        'WHEN the platform context is read → '
+        'THEN both getters return the same snapshot',
+        () {
+          // ignore: deprecated_member_use
+          const public_api.OperatingSystemInfo expected =
+              // ignore: deprecated_member_use
+              public_api.AndroidOperatingSystemInfo(
+                apiLevel: 34,
+                sdkExtensionVersions: [],
+              );
+          when(() => mockClient.healthPlatformContext).thenReturn(expected);
+          final public_api.HealthConnector connector = HealthConnectorImpl(
+            config: const HealthConnectorConfig(),
+            healthPlatform: HealthPlatform.healthConnect,
+            healthPlatformClient: mockClient,
+          );
+
+          expect(connector.healthPlatformContext, same(expected));
+          // ignore: deprecated_member_use_from_same_package
+          expect(connector.operatingSystemInfo, same(expected));
+          expect(expected, isA<public_api.AndroidHealthPlatformContext>());
+        },
+      );
+
+      test(
+        'GIVEN an iOS snapshot constructed with the deprecated type → '
+        'WHEN the platform context is read → '
+        'THEN both getters retain the iOS version and usage descriptions',
+        () {
+          // ignore: deprecated_member_use
+          const expected = public_api.IOSOperatingSystemInfo(
+            version: IOSVersion(18, 2),
+            healthKitUsageDescriptions: [HealthKitUsageDescription.share],
+          );
+          when(() => mockClient.healthPlatformContext).thenReturn(expected);
+          final public_api.HealthConnector connector = HealthConnectorImpl(
+            config: const HealthConnectorConfig(),
+            healthPlatform: HealthPlatform.appleHealth,
+            healthPlatformClient: mockClient,
+          );
+
+          expect(connector.healthPlatformContext, same(expected));
+          // ignore: deprecated_member_use_from_same_package
+          expect(connector.operatingSystemInfo, same(expected));
+          expect(expected, isA<public_api.IOSHealthPlatformContext>());
         },
       );
 
       test(
         'GIVEN a non-factory connector → '
-        'WHEN operatingSystemInfo is read → '
+        'WHEN healthPlatformContext is read → '
         'THEN throws UnsupportedOperationException',
         () {
           final HealthConnector connector = MockHealthConnector();
 
           expect(
+            () => connector.healthPlatformContext,
+            throwsA(isA<UnsupportedOperationException>()),
+          );
+          expect(
+            // ignore: deprecated_member_use_from_same_package
             () => connector.operatingSystemInfo,
             throwsA(isA<UnsupportedOperationException>()),
           );
@@ -1087,8 +1143,8 @@ void main() {
         'GIVEN daily request WHEN queried THEN forwards typed results',
         () async {
           // Given
-          when(() => mockClient.operatingSystemInfo).thenReturn(
-            const IOSOperatingSystemInfo(version: IOSVersion(18)),
+          when(() => mockClient.healthPlatformContext).thenReturn(
+            const IOSHealthPlatformContext(version: IOSVersion(18)),
           );
           final connector = HealthConnectorImpl(
             config: const HealthConnectorConfig(),
@@ -1128,13 +1184,13 @@ void main() {
           'THEN routes composite request',
           () async {
             // Given
-            when(() => mockClient.operatingSystemInfo).thenReturn(
+            when(() => mockClient.healthPlatformContext).thenReturn(
               platform == HealthPlatform.healthConnect
-                  ? const AndroidOperatingSystemInfo(
+                  ? const AndroidHealthPlatformContext(
                       apiLevel: 34,
                       sdkExtensionVersions: [],
                     )
-                  : const IOSOperatingSystemInfo(version: IOSVersion(18)),
+                  : const IOSHealthPlatformContext(version: IOSVersion(18)),
             );
             final connector = HealthConnectorImpl(
               config: const HealthConnectorConfig(),

@@ -997,9 +997,9 @@ class AndroidSDKExtensionVersionDto {
   int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
 }
 
-/// Android operating-system facts captured during initialization.
-class OperatingSystemInfoDto {
-  OperatingSystemInfoDto({
+/// Android API level and SDK Extension versions captured during initialization.
+class HealthPlatformContextDto {
+  HealthPlatformContextDto({
     required this.apiLevel,
     required this.sdkExtensionVersions,
   });
@@ -1021,9 +1021,9 @@ class OperatingSystemInfoDto {
     return _toList();
   }
 
-  static OperatingSystemInfoDto decode(Object result) {
+  static HealthPlatformContextDto decode(Object result) {
     result as List<Object?>;
-    return OperatingSystemInfoDto(
+    return HealthPlatformContextDto(
       apiLevel: result[0]! as int,
       sdkExtensionVersions: (result[1]! as List<Object?>)
           .cast<AndroidSDKExtensionVersionDto>(),
@@ -1033,7 +1033,8 @@ class OperatingSystemInfoDto {
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
-    if (other is! OperatingSystemInfoDto || other.runtimeType != runtimeType) {
+    if (other is! HealthPlatformContextDto ||
+        other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -6749,7 +6750,7 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is AndroidSDKExtensionVersionDto) {
       buffer.putUint8(161);
       writeValue(buffer, value.encode());
-    } else if (value is OperatingSystemInfoDto) {
+    } else if (value is HealthPlatformContextDto) {
       buffer.putUint8(162);
       writeValue(buffer, value.encode());
     } else if (value is MetadataDto) {
@@ -7092,7 +7093,7 @@ class _PigeonCodec extends StandardMessageCodec {
       case 161:
         return AndroidSDKExtensionVersionDto.decode(readValue(buffer)!);
       case 162:
-        return OperatingSystemInfoDto.decode(readValue(buffer)!);
+        return HealthPlatformContextDto.decode(readValue(buffer)!);
       case 163:
         return MetadataDto.decode(readValue(buffer)!);
       case 164:
@@ -7335,7 +7336,7 @@ class HealthConnectorHCAndroidApi {
   ///
   /// This method must be called before any other Health Connector operations
   /// to properly configure the native platform code, including logger settings.
-  Future<OperatingSystemInfoDto> initialize(
+  Future<HealthPlatformContextDto> initialize(
     HealthConnectorConfigDto config,
   ) async {
     final pigeonVar_channelName =
@@ -7355,7 +7356,7 @@ class HealthConnectorHCAndroidApi {
       pigeonVar_channelName,
       isNullValid: false,
     );
-    return pigeonVar_replyValue! as OperatingSystemInfoDto;
+    return pigeonVar_replyValue! as HealthPlatformContextDto;
   }
 
   Future<void> launchHealthConnectPageInGooglePlay() async {
