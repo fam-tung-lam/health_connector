@@ -13,15 +13,14 @@ struct HealthConnectorDataSyncService: @unchecked Sendable, Taggable {
 
     /// Synchronizes health data using Unified Multi-Type Querying.
     ///
-    /// This method executes a single `HKAnchoredObjectQuery` across multiple health data types,
-    /// retrieves changes since the last sync (or all future data for initial sync), and returns
-    /// a paginated result with upserted records, deletions, and a continuation token.
+    /// This method uses `HKAnchoredObjectQuery` across multiple health data types to establish
+    /// an initial checkpoint or return paginated changes since the previous sync.
     ///
     /// - Parameters:
     ///   - dataTypes: The health data types to synchronize. Must not be empty.
     ///   - syncToken: Optional sync token from a previous synchronization. Pass `nil` for
-    ///     initial sync, which will only retrieve data recorded **after** this call (no historical data).
-    ///   - pageSize: Maximum number of records to return per sync. Defaults to 1000.
+    ///     initial sync, which establishes a checkpoint without returning records.
+    ///   - pageSize: Maximum number of records to query per page. Defaults to 1000.
     ///
     /// - Returns: A `HealthDataSyncResultDto` containing:
     ///   - `upsertedRecords`: New or modified health records
@@ -96,10 +95,6 @@ struct HealthConnectorDataSyncService: @unchecked Sendable, Taggable {
         }
 
         // 3. Prepare Query Descriptors
-        // For initial sync (nil anchor), we apply a 'futureOnlyPredicate' to only sync future data,
-        // intentionally ignoring all historical data in HealthKit.
-        let predicate = anchor == nil ? futureOnlyPredicate() : nil
-
         let descriptors =
             try dataTypes
                 .flatMap { try $0.toHKSampleType() }
@@ -123,7 +118,7 @@ struct HealthConnectorDataSyncService: @unchecked Sendable, Taggable {
                         )
                     }
 
-                    return HKQueryDescriptor(sampleType: sampleType, predicate: predicate)
+                    return HKQueryDescriptor(sampleType: sampleType, predicate: nil)
                 }
 
         HealthConnectorLogger.debug(
@@ -136,7 +131,36 @@ struct HealthConnectorDataSyncService: @unchecked Sendable, Taggable {
             ]
         )
 
-        // 4. Execute Unified Query
+        guard let anchor else {
+            let baselineAnchor = try await establishBaseline(
+                descriptors: descriptors,
+                pageSize: pageSize
+            )
+            let nextSyncToken = try createSyncToken(anchor: baselineAnchor, dataTypes: dataTypes)
+            return HealthDataSyncResultDto(
+                upsertedRecords: [],
+                deletedRecordIds: [],
+                hasMore: false,
+                nextSyncToken: nextSyncToken
+            )
+        }
+
+        return try await synchronizeChanges(
+            descriptors: descriptors,
+            anchor: anchor,
+            dataTypes: dataTypes,
+            pageSize: pageSize
+        )
+    }
+
+    private func synchronizeChanges(
+        descriptors: [HKQueryDescriptor],
+        anchor: HKQueryAnchor,
+        dataTypes: [HealthDataTypeDto],
+        pageSize: Int
+    ) async throws -> HealthDataSyncResultDto {
+        let operation = "synchronize"
+
         HealthConnectorLogger.debug(
             tag: Self.tag,
             operation: operation,
@@ -162,7 +186,6 @@ struct HealthConnectorDataSyncService: @unchecked Sendable, Taggable {
             ]
         )
 
-        // 5. Check HasMore (Peek Strategy)
         let hasMore = try await checkHasMore(
             descriptors: descriptors,
             anchor: newAnchor
@@ -177,17 +200,9 @@ struct HealthConnectorDataSyncService: @unchecked Sendable, Taggable {
             ]
         )
 
-        // 6. Encode Unified Anchor
-        let encodedToken = try encodeAnchor(newAnchor)
-
-        // 7. Map Results
         let upsertedRecords = try samples.compactMap { try $0.toDto() }
         let deletedRecordIds = deletions.map(\.uuid.uuidString)
-        let nextSyncToken = HealthDataSyncTokenDto(
-            token: encodedToken,
-            dataTypes: dataTypes,
-            createdAtMillis: Date().millisecondsSince1970
-        )
+        let nextSyncToken = try createSyncToken(anchor: newAnchor, dataTypes: dataTypes)
 
         HealthConnectorLogger.info(
             tag: Self.tag,
@@ -208,9 +223,30 @@ struct HealthConnectorDataSyncService: @unchecked Sendable, Taggable {
         )
     }
 
-    // MARK: - Core Logic
-
     // MARK: - Core Query Logic
+
+    /// Advances the anchor through existing samples and deletions in bounded pages.
+    /// The initial checkpoint is established when the query reaches the end of the
+    /// store for the requested types. No historical records need DTO conversion.
+    private func establishBaseline(
+        descriptors: [HKQueryDescriptor],
+        pageSize: Int
+    ) async throws -> HKQueryAnchor {
+        var anchor: HKQueryAnchor?
+        while true {
+            try Task.checkCancellation()
+            let (samples, deletions, newAnchor) = try await executeUnifiedQuery(
+                descriptors: descriptors,
+                anchor: anchor,
+                pageSize: pageSize
+            )
+
+            if samples.isEmpty, deletions.isEmpty {
+                return newAnchor
+            }
+            anchor = newAnchor
+        }
+    }
 
     /// Executes a unified HealthKit anchored object query across multiple data types.
     ///
@@ -318,9 +354,11 @@ struct HealthConnectorDataSyncService: @unchecked Sendable, Taggable {
             store.execute(query)
         }
     }
+}
 
-    // MARK: - Anchor Serialization
+// MARK: - Anchor Serialization
 
+private extension HealthConnectorDataSyncService {
     /// Decodes an `HKQueryAnchor` from a sync token's base64-encoded data.
     ///
     /// HealthKit anchors are opaque objects that must be serialized for storage and
@@ -335,7 +373,7 @@ struct HealthConnectorDataSyncService: @unchecked Sendable, Taggable {
     ///   - `HealthConnectorError.invalidArgument` if:
     ///     - The token contains invalid base64 data
     ///     - The anchor data is corrupted and cannot be decoded
-    private func decodeAnchor(from syncToken: HealthDataSyncTokenDto) throws -> HKQueryAnchor {
+    func decodeAnchor(from syncToken: HealthDataSyncTokenDto) throws -> HKQueryAnchor {
         let operation = "decodeAnchor"
 
         // Decode base64 string to binary data
@@ -395,40 +433,19 @@ struct HealthConnectorDataSyncService: @unchecked Sendable, Taggable {
         }
     }
 
-    /// Encodes an `HKQueryAnchor` into a base64 string for storage and transmission.
-    ///
-    /// HealthKit anchors are opaque objects that cannot be directly serialized to JSON.
-    /// This method uses `NSKeyedArchiver` with secure coding to convert the anchor to
-    /// binary data, then encodes it as a base64 string for safe transmission.
-    ///
-    /// - Parameter anchor: The HealthKit query anchor to encode
-    ///
-    /// - Returns: A base64-encoded string representation of the anchor
-    ///
-    /// - Throws: Archiving errors if the anchor cannot be serialized (rare - should not happen)
-    private func encodeAnchor(_ anchor: HKQueryAnchor) throws -> String {
-        // Archive the anchor to binary data using secure coding
+    /// Creates a sync token containing a securely archived HealthKit anchor.
+    func createSyncToken(
+        anchor: HKQueryAnchor,
+        dataTypes: [HealthDataTypeDto]
+    ) throws -> HealthDataSyncTokenDto {
         let data = try NSKeyedArchiver.archivedData(
             withRootObject: anchor,
             requiringSecureCoding: true
         )
-
-        // Convert binary data to base64 string for safe transmission
-        return data.base64EncodedString()
-    }
-
-    /// Creates a predicate for initial sync that only includes health data samples
-    /// recorded **after** the sync operation begins.
-    ///
-    /// This intentionally excludes all historical data from HealthKit. Only samples
-    /// with a start date strictly after the current time (`Date()`) will be included
-    /// in the synchronization.
-    ///
-    /// **Important**: Historical health data will **never** be synchronized when using
-    /// this predicate.
-    ///
-    /// - Returns: A predicate that filters samples to only those recorded in the future.
-    private func futureOnlyPredicate() -> NSPredicate {
-        HKQuery.predicateForSamples(withStart: Date(), end: nil, options: .strictStartDate)
+        return HealthDataSyncTokenDto(
+            token: data.base64EncodedString(),
+            dataTypes: dataTypes,
+            createdAtMillis: Date().millisecondsSince1970
+        )
     }
 }

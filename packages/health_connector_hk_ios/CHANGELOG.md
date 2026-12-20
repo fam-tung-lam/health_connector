@@ -2,6 +2,9 @@
 
 > Note: This release has breaking changes.
 
+- **FIX**: Establish a synchronization checkpoint after existing HealthKit
+  samples and deletions so subsequent syncs return only new changes
+  ([#266](https://github.com/fam-tung-lam/health_connector/issues/266)).
 - **BREAKING** **FIX**: Check `NSHealthShareUsageDescription` and
   `NSHealthUpdateUsageDescription` in the Dart client before sending
   operations or permission requests to HealthKit. Throw
