@@ -73,7 +73,7 @@ final class IOSHealthPlatformContext extends HealthPlatformContext {
   /// The SDK captures an unmodifiable list when creating the connector.
   ///
   /// {@category Permissions}
-  @sinceV3_15_0
+  @sinceV3_16_0
   final List<HealthKitUsageDescription> healthKitUsageDescriptions;
 
   @override

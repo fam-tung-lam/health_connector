@@ -6,7 +6,7 @@ Health Connector SDK is a Melos-managed monorepo. Applications depend on the fac
 
 ```yaml
 dependencies:
-  health_connector: ^3.12.0
+  health_connector: ^3.16.0
 ```
 
 ```dart

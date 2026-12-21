@@ -28,7 +28,7 @@ Or declare it directly in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  health_connector: ^3.12.0
+  health_connector: ^3.16.0
 ```
 
 Depend only on the facade. The Android and iOS implementations arrive transitively, which lets the facade coordinate compatible releases — see [Packages](/reference/packages).
@@ -181,7 +181,11 @@ and fail on another. See
 
 2. **Describe your usage in `ios/Runner/Info.plist`.**
 
-   Both keys are required if your app reads and writes. iOS shows these strings verbatim in the authorization sheet.
+   Both keys are required if your app reads and writes. Read-only apps can omit
+   `NSHealthUpdateUsageDescription`. Starting with 3.16.0, the SDK validates the
+   required descriptions at permission requests and operations, throwing
+   `ConfigurationException` with `permissionNotDeclared` for missing or blank
+   keys. iOS shows these strings verbatim in the authorization sheet.
 
    ```xml
    <dict>

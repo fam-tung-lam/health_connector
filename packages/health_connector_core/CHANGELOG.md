@@ -1,12 +1,25 @@
-## Unreleased
+## 3.15.0
 
-- **FEAT**: Add a `healthKitUsageDescriptions` list of
-  `HealthKitUsageDescription` values to `IOSHealthPlatformContext` for the
-  non-empty HealthKit usage descriptions declared by the app.
-- **FEAT**: Rename `OperatingSystemInfo` to `HealthPlatformContext`,
-  with `AndroidHealthPlatformContext` and `IOSHealthPlatformContext` variants.
-  The previous names remain deprecated aliases until 4.0.0
-  ([#270](https://github.com/fam-tung-lam/health_connector/issues/270)).
+> Note: This release has breaking changes.
+
+- **BREAKING** **FIX**(hk_ios): Support deferred HealthKit usage-description
+  validation. iOS apps must handle `ConfigurationException` with
+  `permissionNotDeclared` at the operation or permission request that needs a
+  missing description.
+  ([#271](https://github.com/fam-tung-lam/health_connector/issues/271),
+  [cd937eaa](https://github.com/fam-tung-lam/health_connector/commit/cd937eaa3412d53ba75dd65a2b2b4418113be712)).
+- **FEAT**: Rename `OperatingSystemInfo` to `HealthPlatformContext`, with
+  `AndroidHealthPlatformContext` and `IOSHealthPlatformContext` variants.
+  Deprecate the previous type names until their removal in 4.0.0.
+  Rename the internal platform-client getter to `healthPlatformContext`.
+  ([#270](https://github.com/fam-tung-lam/health_connector/issues/270),
+  [b2daa960](https://github.com/fam-tung-lam/health_connector/commit/b2daa960ff85bb7e1e031fc3a791e7bd66e6fea9)).
+- **FEAT**: Add `IOSHealthPlatformContext.healthKitUsageDescriptions`, a list
+  of `HealthKitUsageDescription` values for the non-empty descriptions declared
+  by the iOS app.
+- **FIX**: Preserve platform-provided speed samples above the public
+  constructor's limit while retaining validation for newly created samples.
+  ([06449b48](https://github.com/fam-tung-lam/health_connector/commit/06449b48374f9d95ec1bda7271eee3e1d11dae46)).
 
 ## 3.14.0
 
