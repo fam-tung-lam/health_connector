@@ -298,7 +298,11 @@ android {
 
 ##### Step 2: Update Info.plist
 
-Add to `ios/Runner/Info.plist`:
+Add the keys for your app's read and write operations to `ios/Runner/Info.plist`.
+Read-only apps can omit `NSHealthUpdateUsageDescription`. Starting with 3.16.0,
+the SDK checks the required descriptions during permission requests and
+operations, throwing `ConfigurationException` with `permissionNotDeclared` for
+missing or blank keys.
 
 ```xml
 

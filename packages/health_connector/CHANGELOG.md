@@ -1,18 +1,33 @@
-## Unreleased
+## 3.16.0
 
 > Note: This release has breaking changes.
 
-- **BREAKING** **FIX**: Allow read-only iOS apps to initialize without
-  `NSHealthUpdateUsageDescription`. Handle `ConfigurationException` with
-  `permissionNotDeclared` when an operation or permission request
-  encounters a missing or blank required usage description.
-  ([#269](https://github.com/fam-tung-lam/health_connector/issues/269)).
-- **FEAT**(core): Expose the app's HealthKit usage descriptions as a list of
-  `HealthKitUsageDescription` values in `IOSHealthPlatformContext`.
-- **FEAT**: Rename the platform snapshot to `HealthPlatformContext` and
-  `HealthConnector.healthPlatformContext`. The previous getter and type names
-  remain deprecated until 4.0.0
-  ([#270](https://github.com/fam-tung-lam/health_connector/issues/270)).
+- **BREAKING** **FIX**(hk_ios): Allow read-only iOS apps to initialize without
+  `NSHealthUpdateUsageDescription`. Throw `ConfigurationException` with
+  `permissionNotDeclared` when an operation or permission request encounters
+  a missing or blank required HealthKit usage description.
+  ([Migration guide](https://github.com/fam-tung-lam/health_connector/blob/main/docs/guides/migration_guides/migration-guide-v3.15.x-to-v3.16.0.md),
+  [#269](https://github.com/fam-tung-lam/health_connector/issues/269),
+  [#271](https://github.com/fam-tung-lam/health_connector/issues/271),
+  [cd937eaa](https://github.com/fam-tung-lam/health_connector/commit/cd937eaa3412d53ba75dd65a2b2b4418113be712)).
+- **FEAT**: Rename the platform snapshot to `HealthPlatformContext` and expose
+  it through `HealthConnector.healthPlatformContext`. Deprecate the previous
+  getter and type names until their removal in 4.0.0.
+  ([#270](https://github.com/fam-tung-lam/health_connector/issues/270),
+  [b2daa960](https://github.com/fam-tung-lam/health_connector/commit/b2daa960ff85bb7e1e031fc3a791e7bd66e6fea9)).
+- **FEAT**(core): Expose the app's non-empty HealthKit usage descriptions as a
+  list of `HealthKitUsageDescription` values in `IOSHealthPlatformContext`.
+- **FIX**(hk_ios): Establish an initial synchronization checkpoint after
+  existing HealthKit samples and deletions so later syncs return new changes.
+  ([#266](https://github.com/fam-tung-lam/health_connector/issues/266),
+  [c0016729](https://github.com/fam-tung-lam/health_connector/commit/c0016729f4463ce96fb9c8d105b6f8348c12b503)).
+- **FIX**(hk_ios): Correct `readRecords()` pagination for descending queries,
+  interval records, and walking asymmetry records by using native sample
+  start timestamps and the requested sort direction.
+  ([04d604a7](https://github.com/fam-tung-lam/health_connector/commit/04d604a727620029696d2c2c5791587d5862e1f6)).
+- **FIX**(hc_android): Preserve speed samples above the public constructor's
+  limit when reading or synchronizing records from Health Connect.
+  ([06449b48](https://github.com/fam-tung-lam/health_connector/commit/06449b48374f9d95ec1bda7271eee3e1d11dae46)).
 
 ## 3.15.0
 

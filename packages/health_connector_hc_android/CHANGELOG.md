@@ -1,3 +1,12 @@
+## 3.13.0
+
+- **FIX**: Preserve speed samples from Health Connect above the public
+  constructor's limit when reading or synchronizing records.
+  ([06449b48](https://github.com/fam-tung-lam/health_connector/commit/06449b48374f9d95ec1bda7271eee3e1d11dae46)).
+- **FEAT**: Expose the Android API level and SDK Extension versions through
+  `AndroidHealthPlatformContext` in the internal platform client.
+  ([b2daa960](https://github.com/fam-tung-lam/health_connector/commit/b2daa960ff85bb7e1e031fc3a791e7bd66e6fea9)).
+
 ## 3.12.0
 
 > Note: This release has breaking changes.

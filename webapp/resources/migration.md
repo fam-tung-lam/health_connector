@@ -6,6 +6,11 @@ older ones before the next major release removes them.
 
 ## v3.15.x → v3.16.0
 
+**Breaking change:** iOS usage-description validation now occurs when requesting
+permissions or performing operations that need the descriptions. Handle
+`ConfigurationException` with `HealthConnectorErrorCode.permissionNotDeclared`
+at those call sites. Read-only apps may omit `NSHealthUpdateUsageDescription`.
+
 Use `connector.healthPlatformContext` to access the snapshot captured at
 connector creation. It includes the Android API level and SDK Extension
 versions or the iOS version and HealthKit usage description declarations.
@@ -20,6 +25,9 @@ versions or the iOS version and HealthKit usage description declarations.
 The deprecated getter and type aliases remain available throughout the 3.x
 series and will be removed in 4.0.0. Continue using `getSupportStatusFor()`
 for runtime platform support checks.
+
+[Read the full migration guide](https://github.com/fam-tung-lam/health_connector/blob/main/docs/guides/migration_guides/migration-guide-v3.15.x-to-v3.16.0.md)
+for the HealthKit configuration, pagination, and synchronization changes.
 
 ## v3.11.x → v3.12.0
 
@@ -108,7 +116,9 @@ New in v2.0.0: individual permission status checks, batch updates (Android), act
 
 ## Upgrading within a major version
 
-Minor and patch releases are backward compatible. Note two version-specific build requirements introduced along the way:
+Minor and patch releases may include behavioral fixes that require changes to
+error handling. Refer to the version-specific migration notes. Note two build
+and runtime requirements introduced along the way:
 
 - **v3.9.0+** requires `compileSdkExtension 19` in your Android Gradle configuration, because it builds against Health Connect 1.2.0-alpha03. See [Requirements](/reference/requirements#android-build-configuration).
 - **`ExerciseSessionSegmentEvent.weight`, `.setIndex`, and

@@ -1,18 +1,26 @@
-## Unreleased
+## 3.15.0
 
 > Note: This release has breaking changes.
 
-- **FIX**: Establish a synchronization checkpoint after existing HealthKit
-  samples and deletions so subsequent syncs return only new changes
-  ([#266](https://github.com/fam-tung-lam/health_connector/issues/266)).
-- **BREAKING** **FIX**: Check `NSHealthShareUsageDescription` and
-  `NSHealthUpdateUsageDescription` in the Dart client before sending
-  operations or permission requests to HealthKit. Throw
-  `ConfigurationException` with `permissionNotDeclared` for a missing or
-  blank required description.
-  ([#269](https://github.com/fam-tung-lam/health_connector/issues/269)).
-- **FEAT**: Include the list of declared HealthKit usage descriptions in the
-  iOS initialization response.
+- **BREAKING** **FIX**: Defer validation of `NSHealthShareUsageDescription` and
+  `NSHealthUpdateUsageDescription` to operations and permission requests.
+  Throw `ConfigurationException` with `permissionNotDeclared` for a missing
+  or blank required description, allowing read-only apps to initialize without
+  a write description.
+  ([#269](https://github.com/fam-tung-lam/health_connector/issues/269),
+  [#271](https://github.com/fam-tung-lam/health_connector/issues/271),
+  [cd937eaa](https://github.com/fam-tung-lam/health_connector/commit/cd937eaa3412d53ba75dd65a2b2b4418113be712)).
+- **FEAT**: Expose the iOS version and declared HealthKit usage descriptions
+  through `IOSHealthPlatformContext` in the internal platform client.
+  ([b2daa960](https://github.com/fam-tung-lam/health_connector/commit/b2daa960ff85bb7e1e031fc3a791e7bd66e6fea9)).
+- **FIX**: Establish an initial synchronization checkpoint after existing
+  HealthKit samples and deletions so subsequent syncs return new changes.
+  ([#266](https://github.com/fam-tung-lam/health_connector/issues/266),
+  [c0016729](https://github.com/fam-tung-lam/health_connector/commit/c0016729f4463ce96fb9c8d105b6f8348c12b503)).
+- **FIX**: Use the native sample start date and requested sort direction to
+  generate `readRecords()` page tokens. Fix pagination for interval records,
+  descending queries, and full pages of walking asymmetry records.
+  ([04d604a7](https://github.com/fam-tung-lam/health_connector/commit/04d604a727620029696d2c2c5791587d5862e1f6)).
 
 ## 3.14.0
 
